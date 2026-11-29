@@ -1,10 +1,8 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { SessionsProvider } from './contexts/SessionsContext';
-import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
+import { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import { getCurrentSeason } from './lib/passes';
-import { getCardsBySet, getFamilies } from './lib/cards';
-import type { Season } from './types';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 
@@ -43,6 +41,7 @@ import PinkDecor from './components/PinkDecor';
 import MaintenanceScreen from './components/MaintenanceScreen';
 import BadgeDeblocage from './components/BadgeDeblocage';
 import PorteIntergalactique from './components/PorteIntergalactique';
+import IntroSaison from './components/IntroSaison';
 import ArriveeTest from './pages/ArriveeTest';
 import TestNotif from './pages/TestNotif';
 import LimiteChargement from './components/LimiteChargement';
@@ -58,65 +57,6 @@ import { getPushPrefs, syncSubscription } from './lib/push';
  * les crons serveur ne sont pas concernés et continuent de notifier.
  */
 const MAINTENANCE = false;
-/**
- * Intro de saison.
- *
- * Elle se joue une fois par saison : la clé enregistrée porte l'id de la
- * saison, sinon l'intro de la saison 2 ne partirait jamais pour ceux qui ont
- * déjà vu celle de la saison 1.
- *
- * On pose le décor, on annonce la saison et son nom, puis les familles
- * défilent comme les destinations d'un panneau de bus. Un appui passe tout.
- *
- * Toute la chorégraphie tient dans des `animation-delay` déclenchés en une
- * fois. Un découpage en étapes successives relancerait les animations à
- * chaque changement de classe — le titre se re-floutait à mi-parcours.
- */
-function SeasonSplash({ season, onDone }: { season: Season; onDone: () => void }) {
-  const [exiting, setExiting] = useState(false);
-
-  const families = useMemo(() => getFamilies(getCardsBySet(season.id)), [season.id]);
-  // Une seule famille, c'est la saison 1 : le défilé n'aurait rien à montrer.
-  const showFamilies = families.length > 1;
-
-  useEffect(() => {
-    const total = showFamilies ? 6200 : 4200;
-    const t1 = window.setTimeout(() => setExiting(true), total);
-    const t2 = window.setTimeout(onDone, total + 700);
-    return () => { clearTimeout(t1); clearTimeout(t2); };
-  }, [onDone, showFamilies]);
-
-  return (
-    <div className={`season-splash playing ${exiting ? 'exit' : ''}`} onClick={onDone}>
-      <div className="season-splash-road" />
-
-      <div className="season-splash-content">
-        <div className="season-splash-label">{season.name}</div>
-        <div className="season-splash-theme">{season.theme}</div>
-        <div className="season-splash-line" />
-
-        {showFamilies && (
-          <div className="season-splash-families" aria-hidden="true">
-            {families.map((family, i) => (
-              <span
-                key={family}
-                className="season-splash-family"
-                style={{ animationDelay: `${2.2 + i * 0.18}s` }}
-              >
-                {family}
-              </span>
-            ))}
-          </div>
-        )}
-
-        <div className={`season-splash-sub ${showFamilies ? 'late' : ''}`}>CaliCrew</div>
-      </div>
-
-      <button className="season-splash-skip" onClick={onDone}>Passer</button>
-    </div>
-  );
-}
-
 /**
  * La racine du site.
  *
@@ -217,7 +157,7 @@ function AppContent() {
   return (
     <>
       {showSplash && currentSeason && (
-        <SeasonSplash season={currentSeason} onDone={handleSplashDone} />
+        <IntroSaison season={currentSeason} onDone={handleSplashDone} />
       )}
       {/* Au-dessus des routes : un badge peut tomber sur n'importe quelle
           page, et l'annoncer à la prochaine visite de l'accueil reviendrait
