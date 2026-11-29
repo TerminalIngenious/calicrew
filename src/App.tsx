@@ -43,6 +43,7 @@ import BadgeDeblocage from './components/BadgeDeblocage';
 import PorteIntergalactique from './components/PorteIntergalactique';
 import IntroSaison from './components/IntroSaison';
 import ArriveeTest from './pages/ArriveeTest';
+import IntroTest from './pages/IntroTest';
 import TestNotif from './pages/TestNotif';
 import LimiteChargement from './components/LimiteChargement';
 import { getSeasonalTheme } from './lib/seasonalTheme';
@@ -194,6 +195,7 @@ function AppContent() {
             <Route path="/season/:setId" element={<ProtectedRoute><SeasonCards /></ProtectedRoute>} />
             <Route path="/season/:setId/:uid" element={<ProtectedRoute><SeasonCards /></ProtectedRoute>} />
             <Route path="/arrivee" element={<RouteCreateur><ArriveeTest /></RouteCreateur>} />
+            <Route path="/intro" element={<RouteCreateur><IntroTest /></RouteCreateur>} />
             <Route path="/test-notif" element={<RouteCreateur><TestNotif /></RouteCreateur>} />
             <Route path="/avent" element={<ProtectedRoute><Avent /></ProtectedRoute>} />
             <Route path="/avent/cartes" element={<ProtectedRoute><AventCartes /></ProtectedRoute>} />

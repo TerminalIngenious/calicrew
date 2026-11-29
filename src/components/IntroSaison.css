@@ -1,29 +1,22 @@
 /*
- * L'intro de saison : une route de nuit, et le panneau de destination d'un
- * bus qui déroule ses arrêts.
+ * L'intro de saison : une ville de nuit vue du ciel, un bus, et son tracé.
  *
- * Les délais ci-dessous sont la partition. Elle est partagée avec
- * RouteNuit.tsx, qui lit la même horloge : l'approche à 1,4 s, l'arrêt à
- * 4,4 s, le départ à 6,9 s. Déplacer un repère ici sans l'y déplacer
- * ferait freiner le bus après l'ouverture du panneau.
+ * Presque tout se passe dans la scène 3D (IntroVille3D). Ici il n'y a que
+ * du texte posé par-dessus, et ses délais sont calés sur la partition de
+ * la scène : le bus finit sa ligne à 6,6 s et la caméra atteint son
+ * altitude à 7,4 s, donc la signature n'arrive qu'après.
  *
  * Un seul monde visuel, délibérément : c'est la nuit, il n'y a pas de
  * version claire d'une intro qui se joue dans le noir.
  */
 .intro-saison {
   --ambre: #ffb774;
-  --ambre-vif: #ffd6a5;
-  --cran: 3.3rem;
-
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background: #05050a;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background: #05060b;
   cursor: pointer;
-  transition: opacity 0.8s ease;
+  transition: opacity 0.7s ease;
 }
 
 .intro-saison.sort {
@@ -31,183 +24,68 @@
   pointer-events: none;
 }
 
-.intro-route {
+.intro-ville {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
 
-/* Les phares qui balaient l'écran. Large et très incliné : un rai net
-   ressemblerait à un reflet d'interface, pas à une lumière qui passe. */
-.intro-balayage {
+/* Le nom de la saison arrive tôt, en haut : il annonce ce qu'on regarde
+   pendant que le bus roule, et il n'a pas à attendre la fin. */
+.intro-nom {
   position: absolute;
-  top: -30%;
-  bottom: -30%;
-  width: 55%;
-  background: linear-gradient(
-    100deg,
-    transparent,
-    rgba(255, 198, 140, 0.13) 45%,
-    rgba(255, 228, 190, 0.2) 50%,
-    rgba(255, 198, 140, 0.13) 55%,
-    transparent
-  );
-  transform: translateX(-120vw) skewX(-14deg);
-  opacity: 0;
-  animation: introBalaye 1.5s 0.9s cubic-bezier(0.4, 0, 0.3, 1) both;
-}
-
-.intro-scene {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.9rem;
-  width: 100%;
-  padding: 0 1.25rem;
-  transition: transform 0.8s cubic-bezier(0.5, 0, 0.75, 0);
-}
-
-/* Le bus s'en va : la scène part du même côté que la route défile. */
-.intro-saison.sort .intro-scene {
-  transform: translateX(-18%);
-}
-
-.intro-ligne-nom {
+  top: calc(env(safe-area-inset-top, 0px) + 2.2rem);
+  left: 0;
+  right: 0;
+  text-align: center;
   font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.42em;
-  /* Le décalage compense la chasse de la dernière lettre : sans lui, un
-     texte très espacé paraît posé trop à gauche. */
+  /* Compense la chasse de la dernière lettre : sans ça un texte très
+     espacé paraît posé trop à gauche. */
   text-indent: 0.42em;
-  color: rgba(255, 183, 116, 0.65);
+  color: rgba(255, 183, 116, 0.7);
   opacity: 0;
-  animation: introMonte 0.6s 1.5s both cubic-bezier(0.16, 1, 0.3, 1);
+  animation: introMonte 0.7s 1.1s both cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* ── Le panneau ── */
-
-.intro-panneau {
-  position: relative;
-  width: min(88vw, 430px);
-  padding: 0.5rem;
-  border: 1px solid rgba(255, 183, 116, 0.28);
-  border-radius: 7px;
-  background: rgba(12, 9, 7, 0.9);
-  box-shadow:
-    inset 0 0 28px rgba(255, 150, 60, 0.07),
-    0 0 0 rgba(255, 150, 60, 0);
-  transform: scaleX(0.12);
-  opacity: 0;
-  animation:
-    introPanneau 0.75s 1.35s both cubic-bezier(0.16, 1, 0.3, 1),
-    introArrivee 0.9s 4.35s both ease-out;
-}
-
-/* La vitre : ce qu'on voit du rouleau, un cran à la fois. */
-.intro-panneau-vitre {
-  position: relative;
-  height: var(--cran);
-  overflow: hidden;
-}
-
-/* L'ombre haute et basse donne la courbure du rouleau. Sans elle, les
-   crans entrent et sortent à plat comme une liste qui défile. */
-.intro-panneau-vitre::before,
-.intro-panneau-vitre::after {
-  content: '';
+/* Le repli : seulement quand le tracé n'a pas pu écrire le titre. */
+.intro-titre {
   position: absolute;
+  top: 50%;
   left: 0;
   right: 0;
-  height: 0.85rem;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.intro-panneau-vitre::before {
-  top: 0;
-  background: linear-gradient(rgba(12, 9, 7, 0.95), transparent);
-}
-
-.intro-panneau-vitre::after {
-  bottom: 0;
-  background: linear-gradient(transparent, rgba(12, 9, 7, 0.95));
-}
-
-.intro-rouleau {
-  display: flex;
-  flex-direction: column;
-  will-change: transform;
-  animation: introDefile 2.5s 1.9s both cubic-bezier(0.1, 0.72, 0.1, 1);
-}
-
-.intro-cran {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 var(--cran);
-  height: var(--cran);
-  padding: 0 0.4rem;
-  color: var(--ambre);
-  font-size: 0.92rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  text-indent: 0.2em;
-  white-space: nowrap;
-}
-
-/* La destination. Elle est dans le même rouleau que les arrêts, et c'est
-   tout l'effet : le panneau ne change pas d'objet en arrivant, il montre
-   simplement le dernier cran. */
-.intro-cran.arrivee {
-  font-size: clamp(1.35rem, 6.6vw, 2.1rem);
+  transform: translateY(-50%);
+  padding: 0 1.25rem;
+  text-align: center;
+  font-size: clamp(1.8rem, 9vw, 2.8rem);
   font-weight: 800;
-  letter-spacing: 0.05em;
-  text-indent: 0.05em;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   background: linear-gradient(135deg, #fff 0%, #ffb774 45%, #ff5a2b 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
-}
-
-/* Les vis du cadre. */
-.intro-vis {
-  position: absolute;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: rgba(255, 183, 116, 0.3);
   opacity: 0;
-  animation: introVis 0.4s 1.9s both ease-out;
-}
-
-.intro-vis.hg { top: 5px; left: 5px; }
-.intro-vis.hd { top: 5px; right: 5px; }
-.intro-vis.bg { bottom: 5px; left: 5px; }
-.intro-vis.bd { bottom: 5px; right: 5px; }
-
-/* ── Après l'arrêt ── */
-
-.intro-rail {
-  width: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--ambre), transparent);
-  animation: introRail 0.8s 4.6s both ease-out;
+  animation: introMonte 0.8s 5.6s both cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .intro-signature {
+  position: absolute;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 5.4rem);
+  left: 0;
+  right: 0;
+  text-align: center;
   font-size: 0.68rem;
   text-transform: uppercase;
   letter-spacing: 0.4em;
   text-indent: 0.4em;
   color: rgba(255, 255, 255, 0.32);
   opacity: 0;
-  animation: introMonte 0.7s 5.2s both cubic-bezier(0.16, 1, 0.3, 1);
+  animation: introMonte 0.8s 7.5s both cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .intro-passer {
@@ -218,7 +96,7 @@
   padding: 0.5rem 1.2rem;
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 999px;
-  background: transparent;
+  background: rgba(5, 6, 11, 0.5);
   color: rgba(255, 255, 255, 0.45);
   font-size: 0.72rem;
   letter-spacing: 0.1em;
@@ -226,74 +104,22 @@
   cursor: pointer;
 }
 
-@keyframes introBalaye {
-  from { transform: translateX(-120vw) skewX(-14deg); opacity: 0; }
-  15% { opacity: 1; }
-  85% { opacity: 1; }
-  to { transform: translateX(120vw) skewX(-14deg); opacity: 0; }
-}
-
 @keyframes introMonte {
-  from { opacity: 0; transform: translateY(16px); }
+  from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes introPanneau {
-  from { opacity: 0; transform: scaleX(0.12); }
-  to { opacity: 1; transform: scaleX(1); }
-}
-
-/* Le rouleau tourne vite, puis se cale. Le flou suit la vitesse : net au
-   départ, brouillé au plus rapide, net de nouveau sur la destination —
-   sans lui, un défilement rapide donne une liste qui saute. */
-@keyframes introDefile {
-  from { transform: translateY(0); filter: blur(0); }
-  8% { filter: blur(3px); }
-  62% { filter: blur(1.4px); }
-  to { transform: translateY(var(--course)); filter: blur(0); }
-}
-
-/* L'arrivée : le panneau s'allume une seconde comme un néon qui accroche. */
-@keyframes introArrivee {
-  from {
-    border-color: rgba(255, 183, 116, 0.28);
-    box-shadow: inset 0 0 28px rgba(255, 150, 60, 0.07), 0 0 0 rgba(255, 150, 60, 0);
-  }
-  22% {
-    border-color: rgba(255, 214, 165, 0.85);
-    box-shadow: inset 0 0 42px rgba(255, 170, 80, 0.26), 0 0 46px rgba(255, 140, 50, 0.3);
-  }
-  to {
-    border-color: rgba(255, 183, 116, 0.45);
-    box-shadow: inset 0 0 32px rgba(255, 150, 60, 0.12), 0 0 22px rgba(255, 140, 50, 0.12);
-  }
-}
-
-@keyframes introVis {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes introRail {
-  from { width: 0; }
-  to { width: min(60vw, 190px); }
-}
-
-/* Une intro ne doit pas s'imposer à qui a demandé moins d'animations : on
-   montre directement l'image d'arrivée, destination comprise. */
+/* Une intro ne doit pas s'imposer à qui a demandé moins d'animations : le
+   canvas se fige sur son image finale, et le texte s'affiche d'emblée. */
 @media (prefers-reduced-motion: reduce) {
   .intro-saison *,
-  .intro-saison *::before,
-  .intro-saison *::after {
+  .intro-saison {
     animation: none !important;
     transition: none !important;
   }
 
-  .intro-balayage { display: none; }
-  .intro-ligne-nom,
-  .intro-signature,
-  .intro-vis { opacity: 1; }
-  .intro-panneau { opacity: 1; transform: none; }
-  .intro-rouleau { transform: translateY(var(--course)); filter: none; }
-  .intro-rail { width: min(60vw, 190px); }
+  .intro-nom,
+  .intro-titre,
+  .intro-signature { opacity: 1; }
+  .intro-titre { transform: translateY(-50%); }
 }
