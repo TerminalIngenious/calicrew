@@ -278,6 +278,29 @@ export const FACEID_DERNIER_JOUR =
 // chiffre du podomètre ne bougera plus — le noter plus tôt revient à en
 // perdre une partie.
 
+/**
+ * Le rattrapage de 23 h, pour ceux qui n'ont toujours rien noté.
+ *
+ * Ton différent du rappel de 21 h, et volontairement : à deux heures
+ * d'intervalle, le même reproche écrit deux fois de la même façon ne se lit
+ * plus. Celui-ci joue l'urgence — il reste une heure avant que le jour
+ * bascule et que les pas ne soient plus notables.
+ */
+export const PAS_MESSAGES_TARD = [
+  'Oooh dépêche-toi de noter tes pas ! Minuit arrive et ils partent avec.',
+  'Plus qu\u2019une heure ! Note tes pas avant que la journée ne les emporte.',
+  'Dernière ligne droite : tes pas du jour ne sont toujours pas notés.',
+  'Oooh, tes pas ! Une heure avant minuit, après c\u2019est trop tard.',
+  'Minuit approche et ton podomètre est encore au chômage technique.',
+  'Vite, tes pas ! Dans une heure ils deviennent les pas d\u2019hier, et hier ne se note pas.',
+  'Tu allais oublier. Note tes pas, il te reste une heure.',
+  'Oooh dépêche ! Les pas d\u2019aujourd\u2019hui se notent aujourd\u2019hui.',
+  'Rattrapage de 23 h : tes pas, maintenant, avant que le jour ne tourne.',
+  'Encore debout ? Parfait, note tes pas avant de l\u2019être plus.',
+  'Ultime rappel du jour. Tes pas, ou rien.',
+  'Une heure avant minuit, et toujours rien de noté. Oooh dépêche-toi !',
+];
+
 export const PAS_MESSAGES = [
   'Ouvre CaliCrew et note tes pas du jour. Ton podomètre a bossé, sois correct.',
   'Tes pas du jour ne sont pas notés. Ton podomètre fait semblant de rien, mais il est vexé.',
