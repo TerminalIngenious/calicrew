@@ -8,7 +8,7 @@
  * comptent comme partout ailleurs dans l'app.
  */
 
-import type { ExerciseLog, Session, SetUnit } from '../types';
+import type { ExerciseLog, Session, SetUnit, WeightType } from '../types';
 import { DEFAULT_EXERCISES } from './exercises';
 import { getUnit, unitLabel } from './stats';
 
@@ -17,7 +17,23 @@ export interface AmrapPreset {
   id: string;
   name: string;
   minutes: number;
-  items: { exerciseId: string; value: number; unit?: SetUnit }[];
+  items: ElementCircuit[];
+}
+
+/**
+ * Un exercice du circuit.
+ *
+ * La charge est celle d'un tour comme d'un autre : un AMRAP se fait avec
+ * le même lest du début à la fin, et c'est ce qui permet de la stocker sur
+ * l'exercice plutôt que sur chaque série.
+ */
+export interface ElementCircuit {
+  exerciseId: string;
+  value: number;
+  unit?: SetUnit;
+  /** Charge ajoutée, en kg. Absente ou nulle = au poids de corps. */
+  weight?: number;
+  weightType?: WeightType;
 }
 
 export const AMRAP_PRESETS: AmrapPreset[] = [
@@ -62,9 +78,7 @@ export const AMRAP_MAX_ITEMS = 8;
  * Construit les exercices d'une séance AMRAP. Les séries sont vides au départ :
  * elles seront remplies à la fin, une par tour réalisé.
  */
-export function buildAmrapExercises(
-  items: { exerciseId: string; value: number; unit?: SetUnit }[]
-): ExerciseLog[] {
+export function buildAmrapExercises(items: ElementCircuit[]): ExerciseLog[] {
   return items.flatMap((item) => {
     const ex = DEFAULT_EXERCISES.find((e) => e.id === item.exerciseId);
     if (!ex) return [];
@@ -77,6 +91,15 @@ export function buildAmrapExercises(
       sets: [],
     };
     if (item.unit === 'seconds') log.unit = 'seconds';
+    /* La charge va sur l'exercice, pas sur les séries : celles-ci sont
+       créées à la fin, une par tour, et héritent de `weight` par
+       `setWeight`. Elle compte donc dans le tonnage comme partout
+       ailleurs — classement des poids et badges de charge compris. */
+    if (item.weight && item.weight > 0) {
+      log.weighted = true;
+      log.weight = item.weight;
+      log.weightType = item.weightType || 'body';
+    }
     return [log];
   });
 }
@@ -95,14 +118,20 @@ export function materializeAmrapSets(exercises: ExerciseLog[], rounds: number): 
   }));
 }
 
-/** « 5 tractions + 10 pompes + 15 squats » */
+/** « +20 kg », ou rien du tout. */
+export function chargeLabel(ex: Pick<ExerciseLog, 'weighted' | 'weight'>): string {
+  return ex.weighted && ex.weight ? ` +${ex.weight} kg` : '';
+}
+
+/** « 5 tractions +20 kg + 10 pompes + 15 squats » */
 export function circuitLabel(exercises: ExerciseLog[]): string {
   return exercises
     .map((ex) => {
       const unit = getUnit(ex);
+      const nom = ex.exerciseName.toLowerCase();
       return unit === 'seconds'
-        ? `${ex.targetReps} s de ${ex.exerciseName.toLowerCase()}`
-        : `${ex.targetReps} ${ex.exerciseName.toLowerCase()}`;
+        ? `${ex.targetReps} s de ${nom}${chargeLabel(ex)}`
+        : `${ex.targetReps} ${nom}${chargeLabel(ex)}`;
     })
     .join(' + ');
 }

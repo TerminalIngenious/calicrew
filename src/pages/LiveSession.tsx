@@ -9,7 +9,7 @@ import { ArrowLeft, Check, ChevronDown, ChevronUp, Square, Play, Settings, Calen
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { CATEGORY_LABELS, DEFAULT_EXERCISES } from '../lib/exercises';
-import { amrapTitle, circuitLabel, materializeAmrapSets, repsPerRound, roundTotals } from '../lib/amrap';
+import { amrapTitle, chargeLabel, circuitLabel, materializeAmrapSets, repsPerRound, roundTotals } from '../lib/amrap';
 import { accordeXpProfil, xpSeance } from '../lib/niveaux';
 import type { GainSeance } from '../lib/niveaux';
 import { sessionReps, getUnit, unitLabel, setWeight } from '../lib/stats';
@@ -877,6 +877,9 @@ export default function LiveSession() {
             <span key={`${ex.exerciseId}-${i}`} className="amrap-pastille">
               <b>{getUnit(ex) === 'seconds' ? `${ex.targetReps} s` : ex.targetReps}</b>
               {' '}{ex.exerciseName.toLowerCase()}
+              {/* La charge en clair pendant la séance : c'est au moment de
+                  rattraper la barre qu'on a besoin de savoir avec quoi. */}
+              {chargeLabel(ex) && <i className="amrap-pastille-charge">{chargeLabel(ex)}</i>}
             </span>
           ))}
         </div>

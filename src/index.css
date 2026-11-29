@@ -3090,6 +3090,15 @@ body {
   font-weight: 700;
 }
 
+/* La charge se détache du nom de l'exercice : en plein effort on cherche
+   le chiffre, pas la phrase. */
+.amrap-pastille-charge {
+  margin-left: 0.3rem;
+  color: var(--accent);
+  font-style: normal;
+  font-weight: 700;
+}
+
 .amrap-corrections {
   display: flex;
   justify-content: center;
@@ -7345,11 +7354,88 @@ body {
 }
 
 .amrap-ligne {
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.amrap-ligne-haut {
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  padding: 0.55rem 0;
-  border-top: 1px solid var(--border);
+}
+
+/* La charge, en retrait sous son exercice : elle lui appartient, et sans ce
+   décalage les deux lignes se lisaient comme deux exercices. */
+.amrap-ligne-charge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0.45rem 0 0.1rem 3.95rem;
+}
+
+.amrap-ligne-charge .amrap-charge-valeur {
+  flex: 0 0 3.1rem;
+  width: 3.1rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.3rem 0.2rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.amrap-ligne-charge .amrap-charge-valeur:focus {
+  border-color: var(--accent);
+}
+
+.amrap-charge-unite {
+  margin-right: 0.25rem;
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.amrap-ligne-charge .weight-type-btn {
+  padding: 0.28rem 0.5rem;
+  font-size: 0.68rem;
+}
+
+.amrap-charge-retirer {
+  display: flex;
+  align-items: center;
+  padding: 0.28rem;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+/* Un lien, pas un bouton : ajouter une charge est l'exception, et une
+   pastille pleine sur chacune des huit lignes aurait pesé plus lourd que
+   l'exercice lui-même. */
+.amrap-charge-ajout {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0.35rem 0 0 3.95rem;
+  padding: 0.15rem 0;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.amrap-charge-ajout:hover {
+  color: var(--accent);
 }
 
 /* La valeur garde sa largeur quoi qu'il arrive : laissée libre, elle

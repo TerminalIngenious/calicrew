@@ -1,16 +1,26 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeft, Check, Plus, Minus, Timer, Trash2 } from 'lucide-react';
+import { ArrowLeft, Check, Plus, Minus, Timer, Trash2, Weight, X } from 'lucide-react';
 import { CATEGORY_LABELS, DEFAULT_EXERCISES } from '../lib/exercises';
 import {
   AMRAP_MAX_ITEMS, AMRAP_MAX_MINUTES, AMRAP_MIN_MINUTES, AMRAP_PRESETS,
 } from '../lib/amrap';
-import type { Exercise, SetUnit } from '../types';
+import type { Exercise, SetUnit, WeightType } from '../types';
 
 export interface AmrapItem {
   exerciseId: string;
   value: number;
   unit: SetUnit;
+  /** Charge ajoutée, en kg. 0 = au poids de corps. */
+  weight: number;
+  weightType: WeightType;
 }
+
+/** Les trois façons de porter une charge, et leur nom à l'écran. */
+const TYPES_CHARGE: [WeightType, string][] = [
+  ['body', 'Lesté'],
+  ['halteres', 'Haltères'],
+  ['barre', 'Barre'],
+];
 
 /** Exercices groupés par catégorie pour le sélecteur. */
 const BY_CATEGORY = (() => {
@@ -35,6 +45,8 @@ function itemFrom(exerciseId: string, value: number, unit?: SetUnit): AmrapItem 
     exerciseId,
     value,
     unit: unit || (ex?.defaultUnit === 'seconds' ? 'seconds' : 'reps'),
+    weight: 0,
+    weightType: 'body',
   };
 }
 
@@ -102,6 +114,10 @@ export default function AmrapBuilder({
     }
     if (items.some((it) => !Number.isFinite(it.value) || it.value <= 0)) {
       setError('Chaque exercice a besoin d\'une valeur supérieure à 0.');
+      return;
+    }
+    if (items.some((it) => !Number.isFinite(it.weight) || it.weight < 0)) {
+      setError('Une charge ne peut pas être négative.');
       return;
     }
     const ids = items.map((it) => it.exerciseId);
@@ -215,32 +231,77 @@ export default function AmrapBuilder({
               || item.exerciseId;
             return (
               <div key={item.exerciseId} className="amrap-ligne">
-                <input
-                  className="amrap-ligne-valeur"
-                  type="number"
-                  inputMode="numeric"
-                  min="1"
-                  aria-label={`Valeur de ${nom}`}
-                  value={item.value}
-                  onChange={(e) => updateItem(i, { value: Number(e.target.value) })}
-                />
-                <span className="amrap-ligne-nom">{nom}</span>
-                {/* Une seule pastille qui bascule, plutôt que deux boutons :
-                    l'unité n'a que deux états et la ligne n'a pas la place. */}
-                <button
-                  className="amrap-ligne-unite"
-                  aria-label={`Unité de ${nom} : ${item.unit === 'seconds' ? 'secondes' : 'répétitions'}`}
-                  onClick={() => updateItem(i, { unit: item.unit === 'seconds' ? 'reps' : 'seconds' })}
-                >
-                  {item.unit === 'seconds' ? 'sec' : 'reps'}
-                </button>
-                <button
-                  className="amrap-ligne-retirer"
-                  aria-label={`Retirer ${nom}`}
-                  onClick={() => removeItem(i)}
-                >
-                  <Trash2 size={15} />
-                </button>
+                <div className="amrap-ligne-haut">
+                  <input
+                    className="amrap-ligne-valeur"
+                    type="number"
+                    inputMode="numeric"
+                    min="1"
+                    aria-label={`Valeur de ${nom}`}
+                    value={item.value}
+                    onChange={(e) => updateItem(i, { value: Number(e.target.value) })}
+                  />
+                  <span className="amrap-ligne-nom">{nom}</span>
+                  {/* Une seule pastille qui bascule, plutôt que deux boutons :
+                      l'unité n'a que deux états et la ligne n'a pas la place. */}
+                  <button
+                    className="amrap-ligne-unite"
+                    aria-label={`Unité de ${nom} : ${item.unit === 'seconds' ? 'secondes' : 'répétitions'}`}
+                    onClick={() => updateItem(i, { unit: item.unit === 'seconds' ? 'reps' : 'seconds' })}
+                  >
+                    {item.unit === 'seconds' ? 'sec' : 'reps'}
+                  </button>
+                  <button
+                    className="amrap-ligne-retirer"
+                    aria-label={`Retirer ${nom}`}
+                    onClick={() => removeItem(i)}
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </div>
+
+                {/* La charge, sur sa propre ligne et repliée tant qu'il n'y
+                    en a pas. La plupart des circuits se font au poids de
+                    corps : un champ kg sur chacune des huit lignes aurait
+                    rempli l'écran de zéros. */}
+                {item.weight > 0 ? (
+                  <div className="amrap-ligne-charge">
+                    <input
+                      className="amrap-charge-valeur"
+                      type="number"
+                      inputMode="decimal"
+                      min="0"
+                      step="0.5"
+                      aria-label={`Charge de ${nom}, en kg`}
+                      value={item.weight}
+                      onChange={(e) => updateItem(i, { weight: Number(e.target.value) })}
+                    />
+                    <span className="amrap-charge-unite">kg</span>
+                    {TYPES_CHARGE.map(([type, label]) => (
+                      <button
+                        key={type}
+                        className={`weight-type-btn ${item.weightType === type ? 'active' : ''}`}
+                        onClick={() => updateItem(i, { weightType: type })}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                    <button
+                      className="amrap-charge-retirer"
+                      aria-label={`Retirer la charge de ${nom}`}
+                      onClick={() => updateItem(i, { weight: 0 })}
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    className="amrap-charge-ajout"
+                    onClick={() => updateItem(i, { weight: 10 })}
+                  >
+                    <Weight size={13} /> Ajouter une charge
+                  </button>
+                )}
               </div>
             );
           })}

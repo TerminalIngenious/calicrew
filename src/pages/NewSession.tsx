@@ -95,6 +95,11 @@ export default function NewSession() {
           exerciseId: ex.exerciseId,
           value: ex.targetReps,
           unit: ex.unit,
+          // La charge enregistrée dans le programme suit son circuit :
+          // sans ça, lancer un AMRAP lesté depuis un programme le rendait
+          // au poids de corps sans rien dire.
+          weight: ex.weighted ? ex.weight : 0,
+          weightType: ex.weightType,
         }))
       );
       if (circuit.length === 0) return;
