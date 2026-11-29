@@ -13142,7 +13142,10 @@ body {
   grid-template-columns: 4.4rem auto 1fr;
   align-items: baseline;
   gap: 0 0.7rem;
-  padding: 0.6rem 0.1rem;
+  /* Le retrait à gauche est pour le filet du détenteur : collé à lui, le
+     nom du classement avait l'air de s'appuyer dessus. Il vaut pour toutes
+     les lignes, sinon la sienne serait décalée des autres. */
+  padding: 0.6rem 0.1rem 0.6rem 0.7rem;
   border-top: 1px solid var(--border);
 }
 
