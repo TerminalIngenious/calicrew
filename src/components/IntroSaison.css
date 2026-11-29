@@ -1,10 +1,10 @@
 /*
- * L'intro de saison : une ville de nuit vue du ciel, un bus, et son tracé.
+ * L'intro de saison : un plateau noir, un bus, et sa girouette.
  *
  * Presque tout se passe dans la scène 3D (IntroVille3D). Ici il n'y a que
- * du texte posé par-dessus, et ses délais sont calés sur la partition de
- * la scène : le bus finit sa ligne à 6,6 s et la caméra atteint son
- * altitude à 7,4 s, donc la signature n'arrive qu'après.
+ * du texte posé par-dessus, et ses délais sont calés sur  la partition de
+ * la scène : la girouette se cale sur le nom de la saison à 5,9 s, donc
+ * la signature n'arrive qu'après.
  *
  * Un seul monde visuel, délibérément : c'est la nuit, il n'y a pas de
  * version claire d'une intro qui se joue dans le noir.
@@ -51,28 +51,6 @@
   animation: introMonte 0.7s 1.1s both cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Le repli : seulement quand le tracé n'a pas pu écrire le titre. */
-.intro-titre {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  right: 0;
-  transform: translateY(-50%);
-  padding: 0 1.25rem;
-  text-align: center;
-  font-size: clamp(1.8rem, 9vw, 2.8rem);
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  background: linear-gradient(135deg, #fff 0%, #ffb774 45%, #ff5a2b 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  opacity: 0;
-  animation: introMonte 0.8s 5.6s both cubic-bezier(0.16, 1, 0.3, 1);
-}
-
 .intro-signature {
   position: absolute;
   bottom: calc(env(safe-area-inset-bottom, 0px) + 5.4rem);
@@ -85,7 +63,7 @@
   text-indent: 0.4em;
   color: rgba(255, 255, 255, 0.32);
   opacity: 0;
-  animation: introMonte 0.8s 7.5s both cubic-bezier(0.16, 1, 0.3, 1);
+  animation: introMonte 0.8s 6.3s both cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .intro-passer {
@@ -119,7 +97,5 @@
   }
 
   .intro-nom,
-  .intro-titre,
-  .intro-signature { opacity: 1; }
-  .intro-titre { transform: translateY(-50%); }
+    .intro-signature { opacity: 1; }
 }
