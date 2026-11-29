@@ -100,9 +100,10 @@ interface Jour { date: string; xp: number }
  * - on peut corriger ses pas dix fois dans la journée, et il ne faut payer
  *   que la différence — sinon saisir 5 000 puis 10 000 rapporterait le prix
  *   de 15 000 ;
- * - le plafond quotidien est partagé avec la course et le vélo, donc une
- *   heure de course déjà comptée réduit d'autant ce que les pas peuvent
- *   rapporter ;
+ * - le plafond quotidien était partagé avec la course et le vélo, du temps
+ *   où une sortie versait du CaliPass. Elle n'en verse plus, donc le terme
+ *   `autre` vaut zéro passé le jour en cours — il reste pour solder
+ *   proprement les journées déjà entamées, pas par nostalgie ;
  * - une correction à la baisse doit reprendre l'XP versée en trop, d'où un
  *   delta qui peut être négatif.
  */

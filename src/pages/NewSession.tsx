@@ -5,7 +5,6 @@ import { useNavigate } from 'react-router-dom';
 import { collection, addDoc, query, where, getDocs, getDoc, setDoc, updateDoc, deleteDoc, doc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { DEFAULT_EXERCISES, CATEGORY_LABELS, uniteProbable } from '../lib/exercises';
-import { sportCoXp, enduranceXp, plafonneEndurance, getCurrentSeason, needsSeasonReset, startNewSeason, accordeXp } from '../lib/passes';
 import { buildAmrapExercises } from '../lib/amrap';
 import { accordeXpProfil, xpSeance } from '../lib/niveaux';
 import {
@@ -366,48 +365,17 @@ export default function NewSession() {
     const totalRunDuration =
       runningConfigs.reduce((sum, c) => sum + c.duration * 60, 0) + totalSportCoDuration;
 
-    // La course, le vélo et la marche rapportent désormais comme le sport co.
-    // Le plafond n'est appliqué qu'à eux : le sport co a déjà le sien, dans le
-    // fait qu'on ne joue pas un match de foot six fois par jour.
-    const enduranceBrut = runningConfigs.reduce(
-      (sum, c) => sum + enduranceXp(c.duration * 60, c.exercise.id),
-      0
-    );
-    const xpSportCo = sportCoXp(totalSportCoDuration);
-    if (xpSportCo > 0 || enduranceBrut > 0) {
-      try {
-        const ref = doc(db, 'userProgress', user!.uid);
-        const snap = await getDoc(ref);
-        if (snap.exists()) {
-          const stored = snap.data() as UserProgress;
-          const season = getCurrentSeason();
-          // La bascule de saison se fait d'ordinaire à l'ouverture du Pass.
-          // Si elle n'a pas encore eu lieu, cet XP s'ajouterait au total de la
-          // saison précédente et disparaîtrait à la première visite du Pass.
-          const base =
-            season && needsSeasonReset(stored, season.id)
-              ? startNewSeason(stored, season.id)
-              : stored;
-          const aujourdhui = new Date().toISOString().split('T')[0];
-          const { xp: xpEndurance, journee } = plafonneEndurance(
-            enduranceBrut,
-            base.enduranceXpDay,
-            aujourdhui
-          );
-          /* Par accordeXp et non par une addition : cet XP fait franchir des
-             paliers, et leurs coffres doivent tomber comme ceux d'une quête. */
-          const { passXp, chestsToOpen } = accordeXp(base, xpSportCo + xpEndurance, season);
-          await updateDoc(ref, {
-            passXp,
-            enduranceXpDay: journee,
-            currentSeasonId: base.currentSeasonId,
-            chestsToOpen,
-          });
-        }
-      } catch (err) {
-        console.error('Erreur XP sport co / endurance:', err);
-      }
-    }
+    /*
+     * Une séance ne verse plus de CaliPass.
+     *
+     * Le sport co et l'endurance en versaient directement, à la minute
+     * passée : c'était l'ancien monde, celui d'une jauge unique. Depuis les
+     * niveaux de profil les deux monnaies ne se mélangent plus — l'XP paie
+     * ce qu'on fait, le CaliPass ce que les quêtes demandent. Une sortie
+     * rapporte donc son XP comme n'importe quelle séance, et du CaliPass
+     * par les quêtes qu'elle fait tomber, pas une seconde fois par un
+     * chemin à elle.
+     */
 
     if (isTimeOnly) {
       // Pas d'échauffement sur un log : il n'y a pas de séance à lancer,
@@ -858,15 +826,33 @@ export default function NewSession() {
   const isVeloOnly = isRunningOnly && runningConfigs.every((c) => c.exercise.category === 'velo');
   const isSportCoOnly = exerciseConfigs.length === 0 && runningConfigs.length === 0 && sportCoConfigs.length > 0;
   const sportCoTotalMin = sportCoConfigs.reduce((sum, c) => sum + c.duration, 0);
-  const sportCoPreviewXp = sportCoXp(sportCoTotalMin * 60);
-  // L'aperçu ignore le plafond du jour : il dirait « 0 XP » à quelqu'un qui a
-  // déjà couru ce matin, sans qu'on puisse lui expliquer pourquoi au moment où
-  // il saisit. Le plafond s'applique à l'enregistrement, là où on connaît le
-  // compteur réel.
-  const endurancePreviewXp = runningConfigs.reduce(
-    (sum, c) => sum + enduranceXp(c.duration * 60, c.exercise.id),
-    0
-  );
+  /*
+   * L'XP que la saisie rapportera, calculée avec la formule des séances.
+   *
+   * Par `xpSeance` et pas autrement : un aperçu qui compterait à sa façon
+   * finirait par annoncer autre chose que ce qui est accordé une seconde
+   * plus tard, et personne ne saurait laquelle des deux valeurs croire.
+   *
+   * Le plafond du jour est ignoré ici : il afficherait « 0 XP » à quelqu'un
+   * qui a déjà couru ce matin, sans qu'on puisse le lui expliquer au moment
+   * où il saisit. Il s'applique à l'enregistrement, là où le compteur réel
+   * est connu.
+   */
+  const sportCoPreviewXp = xpSeance({
+    duration: sportCoTotalMin * 60,
+    exercises: sportCoConfigs.map((c) => ({
+      exerciseId: c.exercise.id, exerciseName: c.exercise.name, exerciseCategory: 'sportco',
+      targetSets: 1, targetReps: 1, sets: [], runDuration: c.duration * 60,
+    })),
+  });
+  const endurancePreviewXp = xpSeance({
+    duration: runningConfigs.reduce((sum, c) => sum + c.duration * 60, 0),
+    exercises: runningConfigs.map((c) => ({
+      exerciseId: c.exercise.id, exerciseName: c.exercise.name, exerciseCategory: c.exercise.category,
+      targetSets: 1, targetReps: 1, sets: [],
+      runDuration: c.duration * 60, runDistance: c.distance,
+    })),
+  });
 
   function formatPace(durationMin: number, distanceKm: number): string {
     if (distanceKm <= 0) return '—';
@@ -935,8 +921,8 @@ export default function NewSession() {
           <div className="sportco-xp-banner">
             <Zap size={16} />
             <span>
-              {sportCoPreviewXp} CaliPass gagnés
-              <em>25 XP par tranche de 30 min</em>
+              {sportCoPreviewXp} XP gagnés
+              <em>pour ton niveau de profil, selon le temps de jeu</em>
             </span>
           </div>
         )}
@@ -1019,8 +1005,8 @@ export default function NewSession() {
           <div className="sportco-xp-banner">
             <Zap size={16} />
             <span>
-              {endurancePreviewXp} CaliPass gagnés
-              <em>12 XP par quart d'heure, moitié moins en marche</em>
+              {endurancePreviewXp} XP gagnés
+              <em>pour ton niveau de profil, selon le temps et la distance</em>
             </span>
           </div>
         )}

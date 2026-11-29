@@ -10,7 +10,6 @@ import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { CATEGORY_LABELS, DEFAULT_EXERCISES } from '../lib/exercises';
 import { amrapTitle, circuitLabel, materializeAmrapSets, repsPerRound, roundTotals } from '../lib/amrap';
-import { sportCoXp, enduranceXp } from '../lib/passes';
 import { accordeXpProfil, xpSeance } from '../lib/niveaux';
 import type { GainSeance } from '../lib/niveaux';
 import { sessionReps, getUnit, unitLabel, setWeight } from '../lib/stats';
@@ -665,10 +664,6 @@ export default function LiveSession() {
                         <span className="recap-mini-value">{ex.runDuration ? Math.floor(ex.runDuration / 60) : 0}</span>
                         <span>min</span>
                       </div>
-                      <div className="recap-mini-stat">
-                        <span className="recap-mini-value">+{sportCoXp(ex.runDuration || 0)}</span>
-                        <span>CaliPass</span>
-                      </div>
                     </div>
                   </div>
                 );
@@ -717,12 +712,6 @@ export default function LiveSession() {
                         <div className="recap-mini-stat">
                           <span className="recap-mini-value">{ex.runElevation}</span>
                           <span>m D+</span>
-                        </div>
-                      )}
-                      {enduranceXp(ex.runDuration || 0, ex.exerciseId) > 0 && (
-                        <div className="recap-mini-stat">
-                          <span className="recap-mini-value">+{enduranceXp(ex.runDuration || 0, ex.exerciseId)}</span>
-                          <span>CaliPass</span>
                         </div>
                       )}
                     </div>

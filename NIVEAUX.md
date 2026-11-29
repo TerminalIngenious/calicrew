@@ -36,8 +36,14 @@ Seuls les libellés bougent — `passXp` reste `passXp` dans la base, on ne
 renomme pas un champ Firestore pour une question d'affichage.
 
 Attention au partage : tout ce qui verse du `passXp` doit dire « CaliPass »,
-et c'est plus large que la page Pass. Les pas, le sport co, l'endurance et
-l'échange de doublons en versent aussi, et affichaient « XP ».
+et c'est plus large que la page Pass. Les pas et l'échange de doublons en
+versent aussi, et affichaient « XP ».
+
+**Correction du 29 novembre 2026.** Le sport co et l'endurance en versaient
+également, à la minute passée. C'était un reste de l'ancien monde : une
+séance ne calcule plus que de l'XP, et le CaliPass qu'elle rapporte est
+celui des quêtes qu'elle fait tomber. Une sortie ne paie donc plus le pass
+par un chemin à elle.
 
 > **Quête finie · +75 CaliPass**
 > **Niveau 23 du pass — 1 240 / 1 500 CaliPass**
