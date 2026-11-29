@@ -65,16 +65,8 @@ const MAINTENANCE = false;
  * saison, sinon l'intro de la saison 2 ne partirait jamais pour ceux qui ont
  * déjà vu celle de la saison 1.
  *
- * La séquence est découpée en temps plutôt qu'en une seule transition : on
- * pose le décor, on annonce la saison, son nom, puis les familles défilent
- * comme les destinations d'un panneau de bus. Un appui passe tout.
- */
-/**
- * Intro de saison.
- *
- * Elle se joue une fois par saison : la clé enregistrée porte l'id de la
- * saison, sinon l'intro de la saison 2 ne partirait jamais pour ceux qui ont
- * déjà vu celle de la saison 1.
+ * On pose le décor, on annonce la saison et son nom, puis les familles
+ * défilent comme les destinations d'un panneau de bus. Un appui passe tout.
  *
  * Toute la chorégraphie tient dans des `animation-delay` déclenchés en une
  * fois. Un découpage en étapes successives relancerait les animations à
@@ -166,17 +158,25 @@ function ProtectedRoute({ children }: { children: ReactNode }) {
 function AppContent() {
   const { user, loading } = useAuth();
   const [showSplash, setShowSplash] = useState(false);
+  /* La saison est relue à chaque rendu, et `getCurrentSeason` rend toujours
+     le même objet pour une saison donnée : l'effet ci-dessous ne rejoue
+     donc qu'au passage d'une saison à l'autre. */
   const currentSeason = getCurrentSeason();
-  // La clé porte l'id de la saison : chaque nouvelle saison rejoue son intro.
-  const [splashDone, setSplashDone] = useState(
-    () => localStorage.getItem('calicrew-splash-seen') === currentSeason?.id
-  );
 
+  /*
+   * L'intro part dès que la saison change, sans état figé.
+   *
+   * Le « déjà vue » était lu une seule fois, à la création du composant.
+   * Une app laissée ouverte avant 23 h gardait donc « vue » pour toute la
+   * session — la PWA, sur iOS, se réveille sans recharger la page, et
+   * l'intro de la saison 2 ne serait jamais partie sans un vrai
+   * rechargement. La clé porte l'id de la saison, c'est elle qui décide.
+   */
   useEffect(() => {
-    if (!loading && user && currentSeason && !splashDone) {
-      setShowSplash(true);
-    }
-  }, [loading, user, splashDone, currentSeason]);
+    if (loading || !user || !currentSeason) return;
+    if (localStorage.getItem('calicrew-splash-seen') === currentSeason.id) return;
+    setShowSplash(true);
+  }, [loading, user, currentSeason]);
 
   /*
    * Réparer l'abonnement aux notifications au lancement.
@@ -203,7 +203,6 @@ function AppContent() {
 
   const handleSplashDone = useCallback(() => {
     setShowSplash(false);
-    setSplashDone(true);
     if (currentSeason) localStorage.setItem('calicrew-splash-seen', currentSeason.id);
   }, [currentSeason]);
 
