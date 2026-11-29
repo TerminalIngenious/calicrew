@@ -19,8 +19,8 @@ const IntroBus3D = lazy(() => import('./IntroBus3D'));
  * de la saison.
  *
  * Tout ce qu'il y a à lire est écrit sur le bus — c'est le parti pris de
- * la scène. Ici il ne reste donc que le numéro de la saison, la
- * signature, et le bouton pour passer.
+ * la scène. Ici il ne reste donc que le numéro de la saison et la
+ * signature.
  */
 
 const FIN = T_FIN * 1000;
