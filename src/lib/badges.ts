@@ -1,5 +1,5 @@
 import type { RankBadge, RankCategory } from '../types';
-import { defExploit, FAMILLES_EXPLOIT, styleExploit } from './badgesExploits';
+import { defExploit, exploitsEclipses, FAMILLES_EXPLOIT, styleExploit } from './badgesExploits';
 
 /** Habillage d'une catégorie de classement : couleur + libellé. */
 interface CategoryStyle {
@@ -48,7 +48,26 @@ export const BADGE_RANKS: RankStyle[] = [
   { label: 'TOP 1', name: 'Or', from: '#fff4c2', mid: '#ffd700', to: '#b8860b', glow: 'rgba(255, 215, 0, 0.5)' },
   { label: 'TOP 2', name: 'Argent', from: '#ffffff', mid: '#d4d8de', to: '#8b9199', glow: 'rgba(203, 213, 225, 0.45)' },
   { label: 'TOP 3', name: 'Bronze', from: '#f0c9a0', mid: '#cd7f32', to: '#7c4a1e', glow: 'rgba(205, 127, 50, 0.45)' },
+  /*
+   * Au-delà du podium, deux montures qui ne sont pas des métaux précieux.
+   *
+   * Un quatrième et un cinquième métal brillant auraient fait cinq
+   * médailles qui se ressemblent, et surtout laissé croire à un podium à
+   * cinq places. L'ardoise et la pierre se voient tout de suite comme ce
+   * qu'elles sont : une place honorable, pas une victoire.
+   */
+  { label: 'TOP 5', name: 'Ardoise', from: '#9fb0c4', mid: '#5a6b80', to: '#2f3a47', glow: 'rgba(120, 145, 175, 0.38)' },
+  { label: 'TOP 10', name: 'Pierre', from: '#cfc8bd', mid: '#8d8477', to: '#4b463e', glow: 'rgba(150, 142, 128, 0.32)' },
 ];
+
+/**
+ * Combien de classés il faut pour qu'une place vaille un badge.
+ *
+ * Être « dans le top 5 » d'un classement à quatre, c'est simplement avoir
+ * participé. Le badge n'est décerné que si le classement compte au moins
+ * autant de classés que la place annoncée.
+ */
+export const MINIMUM_CLASSES = [1, 2, 3, 5, 10];
 
 const MONTHS = [
   'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
@@ -479,7 +498,18 @@ export function makeBadgeId(monthKey: string, category: RankCategory, rank: numb
  * un TOP 1 revient tous les mois.
  */
 export function sortBadges(badges: RankBadge[]): RankBadge[] {
-  return [...badges].sort((a, b) => {
+  /*
+   * Les paliers éclipsés ne sont pas affichés.
+   *
+   * Le triplé contient le doublé : qui a les deux ne doit en voir qu'un.
+   * On filtre à l'affichage plutôt qu'en base, parce que retirer un badge
+   * déjà acquis est la seule opération qu'on ne saurait pas défaire si on
+   * se trompait de règle.
+   */
+  const caches = exploitsEclipses(
+    badges.map((b) => b.eventId).filter((id): id is string => !!id)
+  );
+  return [...badges].filter((b) => !b.eventId || !caches.has(b.eventId)).sort((a, b) => {
     const ea = estEvenement(a) ? 0 : 1;
     const eb = estEvenement(b) ? 0 : 1;
     return ea - eb || a.rank - b.rank || b.earnedAt - a.earnedAt;

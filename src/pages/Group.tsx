@@ -23,7 +23,7 @@ import { getCardsBySet, getCardById, getCardDisplayName, getAllCurrentCards, RAR
 import { getCurrentSeason } from '../lib/passes';
 import { totalReps as sumReps, totalTonnage } from '../lib/stats';
 import { pasDuMoisTotal } from '../lib/pas';
-import { makeBadgeId, badgeTitle, MOIS_DEBUT_POIDS, poidsOuvert } from '../lib/badges';
+import { makeBadgeId, badgeTitle, MOIS_DEBUT_POIDS, poidsOuvert, MINIMUM_CLASSES } from '../lib/badges';
 import {
   appliqueMois, CATEGORIES_RECORD, LIBELLE_RECORD, moisLisible, valeurLisible,
   type RecordsGroupe, type TotauxMois,
@@ -58,7 +58,9 @@ function getLastMonthKey(): string {
   return `${last.getFullYear()}-${String(last.getMonth() + 1).padStart(2, '0')}`;
 }
 
-const RANK_CHEST: CardRarity[] = ['epique', 'epique', 'epique'];
+/* Un coffre pour le podium, rien au-delà : le top 5 et le top 10 donnent
+   un badge, et c'est déjà une place de plus qu'avant. */
+const RANK_CHEST: (CardRarity | undefined)[] = ['epique', 'epique', 'epique'];
 
 const season = getCurrentSeason();
 const cardMap = new Map(
@@ -393,26 +395,43 @@ export default function Group() {
     ) {
       if (sorted.length === 0) return;
       const top3 = sorted.slice(0, 3).map((e, i) => ({
-        uid: e.uid, displayName: e.displayName, value: format(e), rank: i, chestRarity: RANK_CHEST[i],
+        uid: e.uid, displayName: e.displayName, value: format(e), rank: i,
+        chestRarity: RANK_CHEST[i] || 'commune',
       }));
       rankings.push({ category, categoryLabel, top3 });
 
-      for (const t of top3) {
-        if (t.uid !== user!.uid) continue;
-        rewards.push(t.chestRarity);
-        const id = makeBadgeId(lastMonthKey, category, t.rank);
-        if (ownedBadgeIds.has(id)) continue;
-        badges.push({
-          id,
-          category,
-          rank: t.rank,
-          monthKey: lastMonthKey,
-          seasonId: season?.id || '',
-          seasonName: season?.name || 'Hors saison',
-          groupName: group.name,
-          earnedAt: Date.now(),
-        });
-      }
+      /*
+       * La place du joueur, et le seul badge qui lui revient.
+       *
+       * `rang` est le niveau de récompense, pas la position : 0 à 2 pour le
+       * podium, 3 pour une place dans le top 5, 4 pour une place dans le
+       * top 10. Un seul badge par classement et par mois — finir deuxième,
+       * c'est aussi être dans le top 5, et poser les deux médailles ferait
+       * compter deux fois la même place.
+       *
+       * Un classement trop court ne décerne pas de place honorable : être
+       * dans le top 5 d'un classement à quatre, c'est avoir participé.
+       */
+      const place = sorted.findIndex((e) => e.uid === user!.uid);
+      if (place < 0) return;
+      const rang = place <= 2 ? place : place < 5 ? 3 : place < 10 ? 4 : -1;
+      if (rang < 0 || sorted.length < MINIMUM_CLASSES[rang]) return;
+
+      const coffre = RANK_CHEST[rang];
+      if (coffre) rewards.push(coffre);
+
+      const id = makeBadgeId(lastMonthKey, category, rang);
+      if (ownedBadgeIds.has(id)) return;
+      badges.push({
+        id,
+        category,
+        rank: rang,
+        monthKey: lastMonthKey,
+        seasonId: season?.id || '',
+        seasonName: season?.name || 'Hors saison',
+        groupName: group.name,
+        earnedAt: Date.now(),
+      });
     }
 
     const fmtDur = (s: number) => {
@@ -503,7 +522,11 @@ export default function Group() {
   }
 
   function closeRewardsModal() {
-    if (myRewards.length === 0 || rewardsClaimed) {
+    /* Les badges comptent autant que les coffres dans cette porte.
+       Avec la seule condition sur les coffres, un mois qui ne rapporte
+       qu'une place dans le top 5 se fermait en marquant le mois réclamé,
+       sans jamais écrire le badge. */
+    if ((myRewards.length === 0 && myBadges.length === 0) || rewardsClaimed) {
       setShowRewards(false);
       if (!rewardsClaimed && user) {
         updateDoc(doc(db, 'userProgress', user.uid), { monthlyRewardsClaimed: getLastMonthKey() });
@@ -1671,19 +1694,23 @@ export default function Group() {
               </div>
             ))}
 
-            {myRewards.length > 0 && !rewardsClaimed && (
+            {(myRewards.length > 0 || myBadges.length > 0) && !rewardsClaimed && (
               <div className="rewards-claim-section">
-                <p className="rewards-claim-text">
-                  Tu as gagné {myRewards.length} coffre{myRewards.length > 1 ? 's' : ''} !
-                </p>
-                <div className="rewards-chest-preview">
-                  {myRewards.map((rarity, i) => (
-                    <div key={i} className="rewards-chest-item" style={{ color: RARITY_COLORS[rarity] }}>
-                      <Package size={22} />
-                      <span>{rarity === 'legendaire' ? 'Légendaire' : rarity === 'epique' ? 'Épique' : 'Rare'}</span>
+                {myRewards.length > 0 && (
+                  <>
+                    <p className="rewards-claim-text">
+                      Tu as gagné {myRewards.length} coffre{myRewards.length > 1 ? 's' : ''} !
+                    </p>
+                    <div className="rewards-chest-preview">
+                      {myRewards.map((rarity, i) => (
+                        <div key={i} className="rewards-chest-item" style={{ color: RARITY_COLORS[rarity] }}>
+                          <Package size={22} />
+                          <span>{rarity === 'legendaire' ? 'Légendaire' : rarity === 'epique' ? 'Épique' : 'Rare'}</span>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
+                  </>
+                )}
                 {myBadges.length > 0 && (
                   <>
                     <p className="rewards-claim-text">
@@ -1708,11 +1735,15 @@ export default function Group() {
             {rewardsClaimed && (
               <div className="rewards-claimed-msg">
                 <Check size={20} />
-                <span>Coffres ajoutés ! Ouvre-les dans le Battle Pass.</span>
+                <span>
+                  {myRewards.length > 0
+                    ? 'Coffres ajoutés ! Ouvre-les dans le Battle Pass.'
+                    : 'Badges ajoutés à ton profil.'}
+                </span>
               </div>
             )}
 
-            {(myRewards.length === 0 || rewardsClaimed) && (
+            {((myRewards.length === 0 && myBadges.length === 0) || rewardsClaimed) && (
               <button className="secondary-btn rewards-close-btn" onClick={closeRewardsModal}>
                 Fermer
               </button>

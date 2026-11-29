@@ -17,6 +17,8 @@ export interface EncresGlyphe {
   accent: string;
   /** Le ton du cœur, pour creuser un trait dans le dessin. */
   creux: string;
+  /** Le fond du cœur, le plus sombre : de quoi poser un texte clair dessus. */
+  fond: string;
 }
 
 export default function BadgeHex({
@@ -113,7 +115,7 @@ export default function BadgeHex({
       <polygon points={HEX_IN} fill="none" stroke="#000" strokeOpacity="0.28" strokeWidth="1.4" />
 
       <g ref={dessin} transform={pose}>
-        {glyphe({ encre: `url(#${cle}-g)`, accent: `url(#${cle}-a)`, creux: p.c2 })}
+        {glyphe({ encre: `url(#${cle}-g)`, accent: `url(#${cle}-a)`, creux: p.c2, fond: p.c3 })}
       </g>
     </svg>
   );
