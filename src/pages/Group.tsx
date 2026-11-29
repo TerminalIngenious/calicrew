@@ -102,6 +102,7 @@ export default function Group() {
   const [loading, setLoading] = useState(true);
   const [pendingNames, setPendingNames] = useState<Map<string, string>>(new Map());
   const [selectedMember, setSelectedMember] = useState<LeaderboardEntry | null>(null);
+  const [showRecords, setShowRecords] = useState(false);
   const [showExplore, setShowExplore] = useState(false);
   const [expandedGroupId, setExpandedGroupId] = useState<string | null>(null);
   const [expandedMembers, setExpandedMembers] = useState<Map<string, string[]>>(new Map());
@@ -995,6 +996,7 @@ export default function Group() {
 
   const sortedLeaderboard = getSortedLeaderboard();
   const awards = getMonthlyAwards();
+  const aDesRecords = !!records && CATEGORIES_RECORD.some((c) => records[c]);
   const isCreator = selectedGroup?.createdBy === user?.uid;
   const pendingCount = selectedGroup?.pendingIds?.length || 0;
   // Pastille sur l'onglet Échanges : seules les propositions reçues sur mes
@@ -1077,6 +1079,20 @@ export default function Group() {
             </div>
             <SeasonalBadge compact />
             <div className="grp-actions">
+              {/* Les records tiennent dans une fenêtre et non sous le
+                  classement : on vient sur cette page pour le mois en
+                  cours, et six lignes d'histoire en bas de page se
+                  lisaient une fois puis se faisaient défiler à chaque
+                  visite. */}
+              {aDesRecords && (
+                <button
+                  className="grp-action"
+                  onClick={() => setShowRecords(true)}
+                  aria-label="Voir les records du groupe"
+                >
+                  <Trophy size={18} />
+                </button>
+              )}
               {selectedGroup && !grandEcran && (
                 <button className="grp-action" onClick={() => setShowChat(true)} aria-label="Ouvrir le chat">
                   <MessageCircle size={18} />
@@ -1360,32 +1376,6 @@ export default function Group() {
                 ))}
               </div>
 
-              {/* Les records, sous le classement et non ailleurs : ce sont
-                  les meilleures marches jamais gravies sur ce podium-là, et
-                  c'est juste au-dessous qu'on vient de lire celles du mois. */}
-              {records && CATEGORIES_RECORD.some((c) => records[c]) && (
-                <div className="rec-grp">
-                  <h3 className="rec-grp-titre">Records du groupe</h3>
-                  <p className="rec-grp-sous">
-                    Le meilleur mois jamais fait dans chaque classement. Il se
-                    reprend en faisant mieux sur un mois entier.
-                  </p>
-                  {CATEGORIES_RECORD.map((cat) => {
-                    const r = records[cat];
-                    if (!r) return null;
-                    return (
-                      <div key={cat} className={`rec-grp-ligne ${r.uid === user?.uid ? 'moi' : ''}`}>
-                        <span className="rec-grp-cat">{LIBELLE_RECORD[cat].court}</span>
-                        <span className="rec-grp-valeur">{valeurLisible(cat, r.valeur)}</span>
-                        <span className="rec-grp-qui">
-                          {r.nom}{r.uid === user?.uid ? ' (toi)' : ''}
-                          <em>{moisLisible(r.mois)}</em>
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
               </section>
             )}
 
@@ -1596,6 +1586,38 @@ export default function Group() {
           onPick={pickCard}
           onClose={() => setCardPicker(null)}
         />
+      )}
+
+      {showRecords && records && (
+        <div className="modal-overlay" onClick={() => setShowRecords(false)}>
+          <div className="member-modal rec-modal" onClick={(e) => e.stopPropagation()}>
+            <button className="member-modal-close" onClick={() => setShowRecords(false)}>
+              <X size={18} />
+            </button>
+            <div className="rec-modal-tete">
+              <Trophy size={20} className="gold" />
+              <h3>Records du groupe</h3>
+            </div>
+            <p className="rec-grp-sous">
+              Le meilleur mois jamais fait dans chaque classement. Il se
+              reprend en faisant mieux sur un mois entier.
+            </p>
+            {CATEGORIES_RECORD.map((cat) => {
+              const r = records[cat];
+              if (!r) return null;
+              return (
+                <div key={cat} className={`rec-grp-ligne ${r.uid === user?.uid ? 'moi' : ''}`}>
+                  <span className="rec-grp-cat">{LIBELLE_RECORD[cat].court}</span>
+                  <span className="rec-grp-valeur">{valeurLisible(cat, r.valeur)}</span>
+                  <span className="rec-grp-qui">
+                    {r.nom}{r.uid === user?.uid ? ' (toi)' : ''}
+                    <em>{moisLisible(r.mois)}</em>
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       )}
 
       {selectedMember && (

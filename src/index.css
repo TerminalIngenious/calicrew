@@ -13093,18 +13093,41 @@ body {
    Sous le classement du mois : ce sont les meilleures marches jamais gravies
    sur ce podium-là, et on vient juste de lire celles du mois. */
 
-.rec-grp {
-  margin-top: 1.6rem;
-  padding-top: 1.1rem;
-  border-top: 1px solid var(--border);
+/* Les records vivent dans une fenêtre, ouverte par le trophée du bandeau.
+   Ils occupaient le bas de la page du classement : une histoire qu'on lit
+   une fois et qu'on fait défiler ensuite à chaque visite. */
+.rec-modal {
+  max-width: 400px;
 }
 
-.rec-grp-titre {
-  font-size: 0.66rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  color: var(--text-muted);
+.rec-modal-tete {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.1rem;
+}
+
+.rec-modal-tete h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+/* La première ligne n'a pas de filet : il ferait doublon avec le trait du
+   sous-titre juste au-dessus. */
+.rec-modal .rec-grp-ligne:first-of-type {
+  border-top: none;
+}
+
+/* La fenêtre est plus étroite que la page : « 24 exercices » y passait à
+   la ligne et doublait la hauteur de sa ligne. La valeur ne se coupe pas,
+   c'est le nom du détenteur qui cède la place. */
+.rec-modal .rec-grp-ligne {
+  grid-template-columns: 3.4rem auto minmax(0, 1fr);
+  gap: 0 0.5rem;
+}
+
+.rec-modal .rec-grp-valeur {
+  white-space: nowrap;
 }
 
 .rec-grp-sous {
