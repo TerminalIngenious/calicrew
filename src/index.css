@@ -13002,3 +13002,86 @@ body {
   font-size: 0.82rem;
   color: #ef4444;
 }
+
+/* ══ Les records du groupe ══
+   Sous le classement du mois : ce sont les meilleures marches jamais gravies
+   sur ce podium-là, et on vient juste de lire celles du mois. */
+
+.rec-grp {
+  margin-top: 1.6rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--border);
+}
+
+.rec-grp-titre {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--text-muted);
+}
+
+.rec-grp-sous {
+  margin: 0.3rem 0 0.8rem;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.rec-grp-ligne {
+  display: grid;
+  grid-template-columns: 4.4rem auto 1fr;
+  align-items: baseline;
+  gap: 0 0.7rem;
+  padding: 0.6rem 0.1rem;
+  border-top: 1px solid var(--border);
+}
+
+/* Le filet à gauche quand c'est le tien, comme sur sa propre ligne de
+   classement : même signe pour la même chose. */
+.rec-grp-ligne.moi {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.rec-grp-cat {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.rec-grp-valeur {
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.rec-grp-qui {
+  justify-self: end;
+  text-align: right;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.rec-grp-qui em {
+  display: block;
+  font-style: normal;
+  font-size: 0.68rem;
+  opacity: 0.7;
+}
+
+/* Les records détenus, en tête de la page des badges : ce sont les seuls
+   qu'on peut perdre, et à ce titre ils ne se mélangent pas aux autres. */
+.bdg-records {
+  margin-bottom: 1.8rem;
+}
+
+.bdg-records-titre {
+  margin-bottom: 0.7rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--text-muted);
+}

@@ -14,6 +14,7 @@ import {
   arrayRemove,
   getDocsFromCache,
   getDocFromCache,
+  runTransaction,
 } from 'firebase/firestore';
 import type { DocumentReference, DocumentSnapshot, Query, QuerySnapshot } from 'firebase/firestore';
 import { db } from '../lib/firebase';
@@ -23,6 +24,10 @@ import { getCurrentSeason } from '../lib/passes';
 import { totalReps as sumReps } from '../lib/stats';
 import { pasDuMoisTotal } from '../lib/pas';
 import { makeBadgeId, badgeTitle } from '../lib/badges';
+import {
+  appliqueMois, CATEGORIES_RECORD, LIBELLE_RECORD, moisLisible, valeurLisible,
+  type RecordsGroupe, type TotauxMois,
+} from '../lib/recordsGroupe';
 import {
   BID_REFUSAL_MESSAGES, SWAP_REFUSAL_MESSAGES, canAnswer, checkBid, countOf, listingKind,
   myBid, pendingActionCount, sortListings, swapCards, tradeCards, withBid, withoutBid,
@@ -83,6 +88,8 @@ export default function Group() {
   const [groups, setGroups] = useState<GroupType[]>([]);
   const [selectedGroup, setSelectedGroup] = useState<GroupType | null>(null);
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
+  /** Les meilleurs mois jamais faits dans les quatre classements. */
+  const [records, setRecords] = useState<RecordsGroupe | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [groupName, setGroupName] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
@@ -264,6 +271,43 @@ export default function Group() {
     });
 
     setLeaderboard(entries);
+    // Chargés dans la foulée du classement, dont ils sont le prolongement.
+    void loadRecords(group.id);
+  }
+
+  /* Les records sont un ornement : une lecture qui échoue ne doit rien
+     casser, la section disparaît et c'est tout. */
+  async function loadRecords(groupId: string) {
+    try {
+      const snap = await getDoc(doc(db, 'records', groupId));
+      setRecords(snap.exists() ? (snap.data() as RecordsGroupe) : null);
+    } catch (err) {
+      // Avalé, mais pas en silence : une section qui n'apparaît jamais sans
+      // qu'on sache pourquoi, c'est une heure perdue la prochaine fois.
+      console.error('Records du groupe illisibles :', err);
+      setRecords(null);
+    }
+  }
+
+  /**
+   * Monte les records du groupe avec les totaux d'un mois.
+   *
+   * Un échec n'est pas remonté à l'écran : les records sont un ornement, et
+   * rien ne doit empêcher quelqu'un de toucher ses récompenses du mois
+   * parce que le document des records était verrouillé une seconde de trop.
+   * Le mois suivant le rattrapera, puisque le calcul rejoue depuis zéro.
+   */
+  async function majRecords(groupId: string, mois: string, totaux: TotauxMois[]) {
+    try {
+      const ref = doc(db, 'records', groupId);
+      await runTransaction(db, async (tx) => {
+        const actuel = await tx.get(ref);
+        const avant = (actuel.exists() ? actuel.data() : {}) as RecordsGroupe;
+        tx.set(ref, { ...appliqueMois(avant, mois, totaux), majLe: Date.now() }, { merge: true });
+      });
+    } catch (err) {
+      console.error('Records du groupe non mis à jour :', err);
+    }
   }
 
   async function checkMonthlyRewards(group: GroupType) {
@@ -390,6 +434,24 @@ export default function Group() {
     addRanking('pas', 'Pas',
       [...entries].filter((e) => e.totalPas > 0).sort((a, b) => b.totalPas - a.totalPas),
       (e) => `${e.totalPas.toLocaleString('fr-FR')} pas`);
+
+    /*
+     * Les records du groupe, mis à jour avec les mêmes totaux.
+     *
+     * Ici et pas ailleurs : un record calculé autrement finirait par
+     * contredire le classement affiché juste à côté, et il n'y aurait rien
+     * à l'écran pour expliquer l'écart.
+     *
+     * En transaction, parce que plusieurs membres ouvrent l'app le 1er du
+     * mois et calculent tous la même chose en même temps. `appliqueMois` ne
+     * sait que monter la barre, donc l'ordre n'importe pas — mais sans
+     * transaction, le dernier à écrire effacerait ce que l'avant-dernier
+     * venait de poser.
+     */
+    void majRecords(group.id, lastMonthKey, entries.map((e) => ({
+      uid: e.uid, nom: e.displayName,
+      reps: e.totalReps, variety: e.exerciseVariety, time: e.totalDuration, pas: e.totalPas,
+    })));
 
     if (rankings.length > 0) {
       setMonthlyRankings(rankings);
@@ -1248,6 +1310,33 @@ export default function Group() {
                   </div>
                 ))}
               </div>
+
+              {/* Les records, sous le classement et non ailleurs : ce sont
+                  les meilleures marches jamais gravies sur ce podium-là, et
+                  c'est juste au-dessous qu'on vient de lire celles du mois. */}
+              {records && CATEGORIES_RECORD.some((c) => records[c]) && (
+                <div className="rec-grp">
+                  <h3 className="rec-grp-titre">Records du groupe</h3>
+                  <p className="rec-grp-sous">
+                    Le meilleur mois jamais fait dans chaque classement. Il se
+                    reprend en faisant mieux sur un mois entier.
+                  </p>
+                  {CATEGORIES_RECORD.map((cat) => {
+                    const r = records[cat];
+                    if (!r) return null;
+                    return (
+                      <div key={cat} className={`rec-grp-ligne ${r.uid === user?.uid ? 'moi' : ''}`}>
+                        <span className="rec-grp-cat">{LIBELLE_RECORD[cat].court}</span>
+                        <span className="rec-grp-valeur">{valeurLisible(cat, r.valeur)}</span>
+                        <span className="rec-grp-qui">
+                          {r.nom}{r.uid === user?.uid ? ' (toi)' : ''}
+                          <em>{moisLisible(r.mois)}</em>
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
               </section>
             )}
 

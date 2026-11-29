@@ -5,6 +5,9 @@ import { useAuth } from '../contexts/AuthContext';
 import { useUserProgress } from '../lib/useUserProgress';
 import { sortBadges, badgeTitle, badgeMonthLabel, BADGE_RANKS, estEvenement, eventStyle } from '../lib/badges';
 import RankBadgeIcon from '../components/RankBadgeIcon';
+import BadgeRecord from '../components/BadgeRecord';
+import { useRecordsDetenus } from '../lib/useRecordsDetenus';
+import { LIBELLE_RECORD, moisLisible, valeurLisible } from '../lib/recordsGroupe';
 import BottomNav from '../components/BottomNav';
 import Loader from '../components/Loader';
 import type { RankBadge } from '../types';
@@ -27,6 +30,10 @@ export default function Badges() {
   const [selectedBadge, setSelectedBadge] = useState<RankBadge | null>(null);
   /* Les badges d'événement n'ont pas de rang : les compter avec les métaux
      ferait trois « 0 or » chez quelqu'un qui n'a que des événements. */
+  /* Les records détenus arrivent à part : ils ne sont dans la progression
+     de personne, ils se déduisent du document des records. C'est ce qui
+     évite qu'un badge reste accroché à quelqu'un qui l'a perdu. */
+  const detenus = useRecordsDetenus(targetUid);
   const evenements = badges.filter(estEvenement);
   const podium = badges.filter((b) => !estEvenement(b));
 
@@ -76,6 +83,23 @@ export default function Badges() {
           )}
         </div>
       </header>
+
+      {detenus.length > 0 && (
+        <section className="bdg-records">
+          <h2 className="bdg-records-titre">Records détenus</h2>
+          <div className="badges-grid">
+            {detenus.map(({ categorie, detenteur }) => (
+              <div key={categorie} className="badge-cell">
+                <BadgeRecord categorie={categorie} size={64} />
+                <span className="badge-cell-title">{LIBELLE_RECORD[categorie].titre}</span>
+                <span className="badge-cell-mois">
+                  {valeurLisible(categorie, detenteur.valeur)} · {moisLisible(detenteur.mois)}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {badges.length === 0 ? (
         <p className="empty">Aucun badge pour l'instant. Finis le mois sur le podium.</p>
