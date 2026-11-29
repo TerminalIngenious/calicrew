@@ -142,6 +142,8 @@ export interface LeaderboardEntry {
   sessionsCount: number;
   totalDuration: number;
   exerciseVariety: number;
+  /** Kilos soulevés dans le mois : somme des charge × reps. */
+  totalPoids: number;
   avatarCardId?: string;
 }
 
@@ -272,7 +274,7 @@ export interface TradeListing {
 
 // ── Badges de classement ──
 
-export type RankCategory = 'reps' | 'variety' | 'time' | 'pas';
+export type RankCategory = 'reps' | 'variety' | 'time' | 'pas' | 'poids';
 
 export interface RankBadge {
   /** `${monthKey}-${category}-${rank}` : sert à ne pas attribuer deux fois le même. */

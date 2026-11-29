@@ -59,6 +59,37 @@ export function setWeight(ex: ExerciseLog, set: { weight?: number }): number {
   return ex.weighted ? ex.weight || 0 : 0;
 }
 
+/**
+ * Kilos soulevés sur une séance : somme des charge × reps.
+ *
+ * La charge saisie est toujours une charge *ajoutée* — lest, haltères ou
+ * barre — jamais le poids de corps. Ce total est donc ce que le joueur a
+ * porté en plus de lui-même, et deux personnes de gabarits différents y sont
+ * comparables.
+ *
+ * Les exercices tenus en secondes sont écartés : une planche lestée de 60 s
+ * compterait 60 « reps » et sortirait un tonnage qui ne veut rien dire.
+ *
+ * Aucun plafond, contrairement au tonnage qui sert à l'XP : là le plafond
+ * borne une récompense, ici il effacerait une vraie performance du
+ * classement.
+ */
+export function sessionTonnage(session: Pick<Session, 'exercises'>): number {
+  let total = 0;
+  for (const ex of session.exercises || []) {
+    if (isTimeBased(ex)) continue;
+    for (const set of ex.sets || []) {
+      if (!set.completed) continue;
+      total += setWeight(ex, set) * set.reps;
+    }
+  }
+  return Math.round(total);
+}
+
+export function totalTonnage(sessions: Pick<Session, 'exercises'>[]): number {
+  return sessions.reduce((sum, s) => sum + sessionTonnage(s), 0);
+}
+
 /** Séries complétées, indépendamment de l'unité. */
 export function sessionSets(session: Pick<Session, 'exercises'>): number {
   return (session.exercises || []).reduce(

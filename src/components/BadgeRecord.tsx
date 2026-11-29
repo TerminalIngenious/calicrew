@@ -13,14 +13,15 @@ import type { RankCategory } from '../types';
  *
  * Une teinte par classement, reprise de celle que porte déjà sa catégorie
  * dans les badges de podium : le rouge-orangé des reps, le violet de la
- * variété, le turquoise du temps, le vert des pas. Deux couleurs pour la même
- * catégorie, ce serait deux catégories.
+ * variété, le turquoise du temps, le vert des pas, le bleu des poids. Deux
+ * couleurs pour la même catégorie, ce serait deux catégories.
  */
 const TEINTE: Record<RankCategory, number> = {
   reps: 14,
   variety: 272,
   time: 186,
   pas: 86,
+  poids: 222,
 };
 
 export default function BadgeRecord({

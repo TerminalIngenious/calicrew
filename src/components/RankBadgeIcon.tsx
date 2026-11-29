@@ -1,4 +1,4 @@
-import { Zap, Target, Clock, Footprints } from 'lucide-react';
+import { Zap, Target, Clock, Footprints, Dumbbell } from 'lucide-react';
 import type { RankBadge, RankCategory } from '../types';
 import { BADGE_CATEGORIES, BADGE_RANKS, estEvenement, eventStyle } from '../lib/badges';
 import BadgeCreatine from './BadgeCreatine';
@@ -11,6 +11,7 @@ const CATEGORY_ICONS: Record<RankCategory, typeof Zap> = {
   variety: Target,
   time: Clock,
   pas: Footprints,
+  poids: Dumbbell,
 };
 
 /**

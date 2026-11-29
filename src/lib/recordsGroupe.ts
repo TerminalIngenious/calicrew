@@ -1,3 +1,4 @@
+import { MOIS_DEBUT_POIDS } from './badges';
 import type { RankCategory } from '../types';
 
 /**
@@ -7,8 +8,8 @@ import type { RankCategory } from '../types';
  * saisis à la main — un maxi au développé, un temps sur 21 km. Ceux-ci ne se
  * saisissent pas : ils se gagnent sur les classements mensuels.
  *
- * Chaque mois, quatre classements désignent un podium : reps, variété, temps
- * et pas. Un record, c'est le **meilleur total mensuel jamais atteint** dans
+ * Chaque mois, cinq classements désignent un podium : reps, variété, temps,
+ * pas et poids. Un record, c'est le **meilleur total mensuel jamais atteint** dans
  * l'un d'eux, et celui qui le détient le garde jusqu'à ce qu'un mois le batte.
  *
  * ── Pourquoi « meilleur mois » et non « meilleur total » ──
@@ -26,7 +27,7 @@ import type { RankCategory } from '../types';
  * détenteur pourrait ne figurer dans aucun classement visible.
  */
 
-export const CATEGORIES_RECORD: RankCategory[] = ['reps', 'variety', 'time', 'pas'];
+export const CATEGORIES_RECORD: RankCategory[] = ['reps', 'variety', 'time', 'pas', 'poids'];
 
 /** Ce qu'on dit du record, par classement. */
 export const LIBELLE_RECORD: Record<RankCategory, { titre: string; court: string; unite: string }> = {
@@ -34,6 +35,7 @@ export const LIBELLE_RECORD: Record<RankCategory, { titre: string; court: string
   variety: { titre: 'Recordman de la variété', court: 'Variété', unite: 'exercices' },
   time: { titre: 'Recordman du temps', court: 'Temps', unite: '' },
   pas: { titre: 'Recordman des pas', court: 'Pas', unite: 'pas' },
+  poids: { titre: 'Recordman des poids', court: 'Poids', unite: 'kg' },
 };
 
 export interface Detenteur {
@@ -48,7 +50,7 @@ export interface Detenteur {
 /** Le document `records/{groupId}`. */
 export type RecordsGroupe = Partial<Record<RankCategory, Detenteur>>;
 
-/** Les quatre totaux d'une personne sur un mois. */
+/** Les totaux d'une personne sur un mois, un par classement. */
 export interface TotauxMois {
   uid: string;
   nom: string;
@@ -56,6 +58,7 @@ export interface TotauxMois {
   variety: number;
   time: number;
   pas: number;
+  poids: number;
 }
 
 /**
@@ -77,6 +80,9 @@ export function appliqueMois(
 ): RecordsGroupe {
   const suite: RecordsGroupe = { ...actuels };
   for (const cat of CATEGORIES_RECORD) {
+    // Le classement des poids n'existe qu'à partir de son mois d'ouverture :
+    // un record posé sur un mois antérieur serait gagné sans course.
+    if (cat === 'poids' && mois < MOIS_DEBUT_POIDS) continue;
     for (const t of totaux) {
       const valeur = t[cat];
       if (!valeur || valeur <= 0) continue;
@@ -94,7 +100,7 @@ export function recordsDe(records: RecordsGroupe | null, uid: string | undefined
   return CATEGORIES_RECORD.filter((c) => records[c]?.uid === uid);
 }
 
-/** « 4 186 reps », « 23 h 53 », « 149 602 pas ». */
+/** « 4 186 reps », « 23 h 53 », « 149 602 pas », « 11 710 kg ». */
 export function valeurLisible(cat: RankCategory, valeur: number): string {
   if (cat === 'time') {
     const h = Math.floor(valeur / 3600);

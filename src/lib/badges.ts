@@ -14,7 +14,18 @@ export const BADGE_CATEGORIES: Record<RankCategory, CategoryStyle> = {
   variety: { label: 'Variété', from: '#c084fc', to: '#7c3aed' },
   time: { label: 'Temps', from: '#5eead4', to: '#0891b2' },
   pas: { label: 'Pas', from: '#a3e635', to: '#4d7c0f' },
+  poids: { label: 'Poids', from: '#93c5fd', to: '#1d4ed8' },
 };
+
+/**
+ * Le premier mois où le classement des poids décerne un podium.
+ *
+ * Le classement s'affiche avant, parce qu'il ne fait que lire des séances
+ * déjà loguées — mais aucune médaille ni aucun record ne porte un mois
+ * antérieur. Sinon, le 1er décembre, le groupe aurait vu tomber un podium de
+ * novembre pour un classement que personne ne savait couru.
+ */
+export const MOIS_DEBUT_POIDS = '2026-12';
 
 /** Habillage d'une place du podium : le métal de la monture. */
 interface RankStyle {

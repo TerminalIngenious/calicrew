@@ -21,9 +21,9 @@ import { db } from '../lib/firebase';
 import { passeCache } from '../lib/lectureCache';
 import { getCardsBySet, getCardById, getCardDisplayName, getAllCurrentCards, RARITY_COLORS } from '../lib/cards';
 import { getCurrentSeason } from '../lib/passes';
-import { totalReps as sumReps } from '../lib/stats';
+import { totalReps as sumReps, totalTonnage } from '../lib/stats';
 import { pasDuMoisTotal } from '../lib/pas';
-import { makeBadgeId, badgeTitle } from '../lib/badges';
+import { makeBadgeId, badgeTitle, MOIS_DEBUT_POIDS } from '../lib/badges';
 import {
   appliqueMois, CATEGORIES_RECORD, LIBELLE_RECORD, moisLisible, valeurLisible,
   type RecordsGroupe, type TotauxMois,
@@ -36,7 +36,7 @@ import RankBadgeIcon from '../components/RankBadgeIcon';
 import TradeCardPicker from '../components/TradeCardPicker';
 import type { Group as GroupType, LeaderboardEntry, Session, UserProgress, TradeListing, TradeKind, Card, CardRarity, RankBadge, RankCategory } from '../types';
 import { useNavigate } from 'react-router-dom';
-import { Users, Trophy, Medal, Search, Clock, Zap, Target, UserPlus, UserCheck, UserX, ChevronDown, Crown, LogOut, X, Dumbbell, ArrowLeftRight, Check, MessageCircle, Package, RotateCcw } from 'lucide-react';
+import { Users, Trophy, Medal, Search, Clock, Zap, Target, UserPlus, UserCheck, UserX, ChevronDown, Crown, LogOut, X, Layers, ArrowLeftRight, Check, MessageCircle, Package, RotateCcw } from 'lucide-react';
 import BottomNav from '../components/BottomNav';
 import SeasonalBadge from '../components/SeasonalBadge';
 import GroupChat from '../components/GroupChat';
@@ -44,7 +44,7 @@ import Loader from '../components/Loader';
 import { useGrandEcran } from '../lib/useGrandEcran';
 import { previensEchange } from '../lib/notify';
 
-type SortMode = 'reps' | 'variety' | 'time' | 'pas';
+type SortMode = 'reps' | 'variety' | 'time' | 'pas' | 'poids';
 
 interface MonthlyRanking {
   category: RankCategory;
@@ -266,6 +266,7 @@ export default function Group() {
         sessionsCount: sessions.length,
         totalDuration,
         exerciseVariety: exerciseIds.size,
+        totalPoids: totalTonnage(sessions),
         avatarCardId: progress?.avatarCardId,
       };
     });
@@ -345,7 +346,7 @@ export default function Group() {
 
     const moisEcoule = getLastMonthKey();
 
-    const entries: { uid: string; displayName: string; totalReps: number; exerciseVariety: number; totalDuration: number; totalPas: number }[] =
+    const entries: { uid: string; displayName: string; totalReps: number; exerciseVariety: number; totalDuration: number; totalPas: number; totalPoids: number }[] =
       group.memberIds.map((memberId, i) => {
         const sessionSnap = rest[i * 2] as Awaited<ReturnType<typeof getDocs>>;
         const progressSnapMembre = rest[i * 2 + 1] as Awaited<ReturnType<typeof getDoc>>;
@@ -367,6 +368,7 @@ export default function Group() {
           uid: memberId,
           displayName: userMap.get(memberId) || 'Inconnu',
           totalReps, exerciseVariety, totalDuration, totalPas: pasMembre,
+          totalPoids: totalTonnage(sessions),
         };
       });
 
@@ -435,6 +437,14 @@ export default function Group() {
       [...entries].filter((e) => e.totalPas > 0).sort((a, b) => b.totalPas - a.totalPas),
       (e) => `${e.totalPas.toLocaleString('fr-FR')} pas`);
 
+    // Le podium des poids n'est décerné qu'à partir du mois d'ouverture du
+    // classement : avant, personne ne savait qu'il était couru.
+    if (lastMonthKey >= MOIS_DEBUT_POIDS) {
+      addRanking('poids', 'Poids',
+        [...entries].filter((e) => e.totalPoids > 0).sort((a, b) => b.totalPoids - a.totalPoids),
+        (e) => `${e.totalPoids.toLocaleString('fr-FR')} kg`);
+    }
+
     /*
      * Les records du groupe, mis à jour avec les mêmes totaux.
      *
@@ -451,6 +461,7 @@ export default function Group() {
     void majRecords(group.id, lastMonthKey, entries.map((e) => ({
       uid: e.uid, nom: e.displayName,
       reps: e.totalReps, variety: e.exerciseVariety, time: e.totalDuration, pas: e.totalPas,
+      poids: e.totalPoids,
     })));
 
     if (rankings.length > 0) {
@@ -514,6 +525,9 @@ export default function Group() {
         break;
       case 'pas':
         sorted.sort((a, b) => b.totalPas - a.totalPas);
+        break;
+      case 'poids':
+        sorted.sort((a, b) => b.totalPoids - a.totalPoids);
         break;
     }
     return sorted;
@@ -694,6 +708,7 @@ export default function Group() {
       case 'variety': return String(entry.exerciseVariety);
       case 'time': return formatDuration(entry.totalDuration);
       case 'pas': return entry.totalPas.toLocaleString('fr-FR');
+      case 'poids': return entry.totalPoids.toLocaleString('fr-FR');
     }
   }
 
@@ -703,6 +718,7 @@ export default function Group() {
       case 'variety': return 'exos';
       case 'time': return '';
       case 'pas': return 'pas';
+      case 'poids': return 'kg';
     }
   }
 
@@ -1278,6 +1294,12 @@ export default function Group() {
                   >
                     Pas
                   </button>
+                  <button
+                    className={`sort-tab ${sortMode === 'poids' ? 'active' : ''}`}
+                    onClick={() => setSortMode('poids')}
+                  >
+                    Poids
+                  </button>
                 </div>
               </div>
               <div className="leaderboard">
@@ -1584,7 +1606,7 @@ export default function Group() {
                 </div>
               </div>
               <div className="member-modal-stat">
-                <Dumbbell size={16} style={{ color: 'var(--accent-light)' }} />
+                <Layers size={16} style={{ color: 'var(--accent-light)' }} />
                 <div>
                   <span className="member-modal-stat-value">{selectedMember.totalSets}</span>
                   <span className="member-modal-stat-label">Séries</span>
