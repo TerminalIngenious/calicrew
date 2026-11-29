@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import type { CardRarity } from '../types';
 
 /**
@@ -38,16 +38,38 @@ interface Props {
 }
 
 /** Une face : image si on lui donne une URL, composant sinon. */
-function Face({ side, className }: { side: ReactNode; className: string }) {
+function Face({
+  side,
+  className,
+  ref,
+}: {
+  side: ReactNode;
+  className: string;
+  ref: Ref<HTMLElement>;
+}) {
   if (typeof side === 'string') {
-    return <img className={className} src={side} alt="" draggable={false} />;
+    return (
+      <img
+        ref={ref as Ref<HTMLImageElement>}
+        className={className}
+        src={side}
+        alt=""
+        draggable={false}
+      />
+    );
   }
-  return <div className={`${className} c3d-node`}>{side}</div>;
+  return (
+    <div ref={ref as Ref<HTMLDivElement>} className={`${className} c3d-node`}>
+      {side}
+    </div>
+  );
 }
 
 export default function Card3D({ front, back, rarity, alt = '' }: Props) {
   const cardRef = useRef<HTMLDivElement>(null);
   const glareRef = useRef<HTMLDivElement>(null);
+  const rectoRef = useRef<HTMLElement>(null);
+  const versoRef = useRef<HTMLElement>(null);
   const s = useRef({ rx: 0, ry: 0, vx: 0, vy: 0, drag: false, lx: 0, ly: 0, moved: 0, t0: 0 });
 
   useEffect(() => {
@@ -65,6 +87,13 @@ export default function Card3D({ front, back, rarity, alt = '' }: Props) {
       // Le reflet suit l'inclinaison. `face` vaut 0 côté recto, 1 côté verso :
       // le dos est moins brillant, sinon le reflet paraît traverser la carte.
       const face = ((Math.round(ry / 180) % 2) + 2) % 2;
+      /* On masque la face cachée à la main au lieu de laisser le moteur la
+         retirer. Les cartes dessinées portent un `filter` — sur WebKit un
+         filtre place l'élément dans son propre calque, qui ignore le
+         `backface-visibility: hidden` du parent : le recto restait visible
+         par-dessus le verso pendant tout le demi-tour. */
+      if (rectoRef.current) rectoRef.current.style.visibility = face === 0 ? 'visible' : 'hidden';
+      if (versoRef.current) versoRef.current.style.visibility = face === 0 ? 'hidden' : 'visible';
       const k = ((ry % 180) + 180) % 180;
       const gx = 50 + (k > 90 ? k - 180 : k) * 1.6;
       const gy = 50 - rx * 2.2;
@@ -147,8 +176,8 @@ export default function Card3D({ front, back, rarity, alt = '' }: Props) {
       aria-label={alt}
     >
       <div className="c3d-card" ref={cardRef}>
-        <Face side={front} className="c3d-face" />
-        <Face side={back} className="c3d-face c3d-back" />
+        <Face side={front} className="c3d-face" ref={rectoRef} />
+        <Face side={back} className="c3d-face c3d-back" ref={versoRef} />
         <div className="c3d-glare" ref={glareRef} />
       </div>
       <div className="c3d-shadow" />
