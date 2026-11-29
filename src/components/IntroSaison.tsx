@@ -42,28 +42,23 @@ export default function IntroSaison({
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, [onDone]);
 
+  /*
+   * Rien à toucher : l'intro va jusqu'au bout.
+   *
+   * Elle ne se joue qu'une fois par saison et dure huit secondes. Un
+   * bouton pour l'interrompre revenait à demander à chacun s'il veut voir
+   * l'ouverture de sa saison, et on sait ce que la moitié des gens
+   * répondent par réflexe. Les deux minuteries la terminent seules, et
+   * celui qui a demandé moins d'animations voit son image finale d'emblée.
+   */
   return (
-    <div
-      className={`intro-saison ${sortie ? 'sort' : ''}`}
-      onClick={onDone}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onDone(); }}
-      aria-label={`${season.name} — ${season.theme}. Passer l'intro.`}
-    >
+    <div className={`intro-saison ${sortie ? 'sort' : ''}`} aria-hidden="true">
       <Suspense fallback={null}>
         <IntroBus3D familles={familles} titre={season.theme} />
       </Suspense>
 
       <span className="intro-nom">{season.name}</span>
       <span className="intro-signature">CaliCrew</span>
-
-      <button
-        className="intro-passer"
-        onClick={(e) => { e.stopPropagation(); onDone(); }}
-      >
-        Passer
-      </button>
     </div>
   );
 }
