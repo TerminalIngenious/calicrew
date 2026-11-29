@@ -20,12 +20,18 @@ export const BADGE_CATEGORIES: Record<RankCategory, CategoryStyle> = {
 /**
  * Le premier mois où le classement des poids décerne un podium.
  *
- * Le classement s'affiche avant, parce qu'il ne fait que lire des séances
- * déjà loguées — mais aucune médaille ni aucun record ne porte un mois
- * antérieur. Sinon, le 1er décembre, le groupe aurait vu tomber un podium de
- * novembre pour un classement que personne ne savait couru.
+ * Rien n'en paraît avant : ni l'onglet, ni une médaille, ni un record. Un
+ * classement visible en novembre aurait laissé croire à une course déjà
+ * courue, et le 1er décembre le groupe aurait vu tomber un podium de
+ * novembre que personne n'avait disputé.
  */
 export const MOIS_DEBUT_POIDS = '2026-12';
+
+/** Le classement des poids est-il ouvert au mois où l'on se trouve ? */
+export function poidsOuvert(maintenant = new Date()): boolean {
+  const mois = `${maintenant.getFullYear()}-${String(maintenant.getMonth() + 1).padStart(2, '0')}`;
+  return mois >= MOIS_DEBUT_POIDS;
+}
 
 /** Habillage d'une place du podium : le métal de la monture. */
 interface RankStyle {

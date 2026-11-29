@@ -23,7 +23,7 @@ import { getCardsBySet, getCardById, getCardDisplayName, getAllCurrentCards, RAR
 import { getCurrentSeason } from '../lib/passes';
 import { totalReps as sumReps, totalTonnage } from '../lib/stats';
 import { pasDuMoisTotal } from '../lib/pas';
-import { makeBadgeId, badgeTitle, MOIS_DEBUT_POIDS } from '../lib/badges';
+import { makeBadgeId, badgeTitle, MOIS_DEBUT_POIDS, poidsOuvert } from '../lib/badges';
 import {
   appliqueMois, CATEGORIES_RECORD, LIBELLE_RECORD, moisLisible, valeurLisible,
   type RecordsGroupe, type TotauxMois,
@@ -1294,12 +1294,16 @@ export default function Group() {
                   >
                     Pas
                   </button>
-                  <button
-                    className={`sort-tab ${sortMode === 'poids' ? 'active' : ''}`}
-                    onClick={() => setSortMode('poids')}
-                  >
-                    Poids
-                  </button>
+                  {/* L'onglet n'apparaît qu'au mois d'ouverture : avant, il
+                      afficherait un classement dont rien ne se gagne. */}
+                  {poidsOuvert() && (
+                    <button
+                      className={`sort-tab ${sortMode === 'poids' ? 'active' : ''}`}
+                      onClick={() => setSortMode('poids')}
+                    >
+                      Poids
+                    </button>
+                  )}
                 </div>
               </div>
               <div className="leaderboard">
