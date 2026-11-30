@@ -7277,6 +7277,17 @@ body {
   text-overflow: ellipsis;
 }
 
+/* L'unité d'un exercice s'affiche, elle ne se choisit plus : le catalogue
+   sait ce qui se compte et ce qui se tient, et une série en secondes rangée
+   en répétitions fausse les totaux et les classements. */
+.unit-fixe {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
 .amrap-ligne-unite {
   flex: 0 0 auto;
   padding: 0.25rem 0.55rem;

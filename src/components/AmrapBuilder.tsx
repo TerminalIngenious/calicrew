@@ -242,15 +242,11 @@ export default function AmrapBuilder({
                     onChange={(e) => updateItem(i, { value: Number(e.target.value) })}
                   />
                   <span className="amrap-ligne-nom">{nom}</span>
-                  {/* Une seule pastille qui bascule, plutôt que deux boutons :
-                      l'unité n'a que deux états et la ligne n'a pas la place. */}
-                  <button
-                    className="amrap-ligne-unite"
-                    aria-label={`Unité de ${nom} : ${item.unit === 'seconds' ? 'secondes' : 'répétitions'}`}
-                    onClick={() => updateItem(i, { unit: item.unit === 'seconds' ? 'reps' : 'seconds' })}
-                  >
+                  {/* L'unité vient de l'exercice et ne se touche plus : voir
+                      le commentaire du catalogue dans lib/exercises.ts. */}
+                  <span className="amrap-ligne-unite">
                     {item.unit === 'seconds' ? 'sec' : 'reps'}
-                  </button>
+                  </span>
                   <button
                     className="amrap-ligne-retirer"
                     aria-label={`Retirer ${nom}`}

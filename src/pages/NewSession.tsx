@@ -901,21 +901,7 @@ export default function NewSession() {
               <h3>{config.exercise.name}</h3>
               <div className="config-row">
                 <span>Unité</span>
-                <div className="unit-picker">
-                  {([['reps', 'Reps'], ['seconds', 'Secondes']] as [SetUnit, string][]).map(([u, label]) => (
-                    <button
-                      key={u}
-                      className={`unit-btn ${config.unit === u ? 'active' : ''}`}
-                      onClick={() => setExerciseConfigs((prev) =>
-                        prev.map((c, idx) => idx === i
-                          ? { ...c, unit: u, targetTotal: u === 'seconds' ? 120 : 40 }
-                          : c)
-                      )}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
+                <span className="unit-fixe">{config.unit === 'seconds' ? 'Secondes' : 'Reps'}</span>
               </div>
               <div className="config-row">
                 <span>Objectif total</span>

@@ -279,19 +279,7 @@ export default function Programs() {
               )}
               <div className="config-row">
                 <span>Unité</span>
-                <div className="unit-picker">
-                  {([['reps', 'Reps'], ['seconds', 'Secondes']] as [SetUnit, string][]).map(([u, label]) => (
-                    <button
-                      key={u}
-                      className={`unit-btn ${(ex.unit || 'reps') === u ? 'active' : ''}`}
-                      onClick={() => setSelectedExercises((prev) => prev.map((e, i) =>
-                        i === idx ? { ...e, unit: u, targetReps: u === 'seconds' ? 30 : 10 } : e
-                      ))}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
+                <span className="unit-fixe">{ex.unit === 'seconds' ? 'Secondes' : 'Reps'}</span>
               </div>
               <div className="config-row">
                 <span>
