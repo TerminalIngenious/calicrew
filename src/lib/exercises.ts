@@ -115,7 +115,7 @@ export const DEFAULT_EXERCISES: Exercise[] = [
   { id: 'double-unders', name: 'Double unders', category: 'crossfit' },
   { id: 'corde-a-sauter', name: 'Corde à sauter', category: 'crossfit', defaultUnit: 'seconds' },
   { id: 'montees-de-genoux', name: 'Montées de genoux', category: 'crossfit', defaultUnit: 'seconds' },
-  { id: 'jumping-jacks', name: 'Jumping jacks', category: 'crossfit' },
+  { id: 'jumping-jacks', name: 'Jumping jacks', category: 'crossfit', defaultUnit: 'seconds' },
   { id: 'kettlebell-swing', name: 'Kettlebell swing', category: 'crossfit', canBeWeighted: true },
   { id: 'goblet-squat', name: 'Goblet squat', category: 'crossfit', canBeWeighted: true },
   { id: 'turkish-get-up', name: 'Turkish get-up', category: 'crossfit', canBeWeighted: true },
