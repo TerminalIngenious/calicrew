@@ -139,7 +139,23 @@ export default function IntroBus3D({
     const jetables: { dispose: () => void }[] = [];
     const garde = <T extends { dispose: () => void }>(x: T): T => { jetables.push(x); return x; };
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    /*
+     * Un PC sans WebGL ne doit pas emporter l'app avec lui.
+     *
+     * `new WebGLRenderer()` lève quand le navigateur refuse le contexte —
+     * accélération matérielle désactivée, pilote sur liste noire, bureau
+     * distant. L'erreur partait d'un effet, qu'aucune limite d'erreur ne
+     * couvrait au-dessus de l'intro : React vidait la racine, et l'app
+     * restait sur un écran noir définitif. Sans la scène, les minuteries de
+     * l'intro la terminent toutes seules et on arrive au tableau de bord.
+     */
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+    } catch (err) {
+      console.error('Intro de saison sans 3D :', err);
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(noeud.clientWidth, noeud.clientHeight);
     renderer.setClearColor(0x05060a, 1);
