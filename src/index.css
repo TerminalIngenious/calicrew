@@ -881,6 +881,33 @@ body {
   color: var(--accent-green);
 }
 
+/* Le chrono d'une série tenue, au-dessus du bouton de validation. */
+.set-chrono {
+  width: 100%;
+  padding: 0.4rem;
+  margin-bottom: 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+}
+
+/* Il tourne : la couleur de l'app, et le compte à rebours en gros. */
+.set-chrono.tourne {
+  background: rgba(255, 107, 53, 0.14);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
 /* Charts */
 .chart-container {
   background: var(--bg-card);

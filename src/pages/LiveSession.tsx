@@ -218,6 +218,25 @@ export default function LiveSession() {
     });
   }
 
+  /*
+   * Une série tenue au chrono.
+   *
+   * Elle ne passe pas par `logSet`, qui bascule : le chrono vient d'annoncer
+   * un temps, il ne faut surtout pas le reprendre. Et elle enregistre ce qui
+   * a été tenu, pas l'objectif — lâcher à 22 s d'un gainage de 30 doit se
+   * lire 22 s dans l'historique comme dans les stats.
+   */
+  async function validerTenue(exerciseIndex: number, setIndex: number, secondes: number) {
+    if (!session || !id) return;
+    const updated = { ...session };
+    const set = updated.exercises[exerciseIndex].sets[setIndex];
+    set.reps = secondes;
+    set.completed = true;
+    setSession({ ...updated });
+    startRest();
+    await updateDoc(doc(db, 'sessions', id), { exercises: updated.exercises });
+  }
+
   async function adjustReps(exerciseIndex: number, setIndex: number, delta: number) {
     if (!session || !id) return;
     const updated = { ...session };
@@ -1052,6 +1071,7 @@ export default function LiveSession() {
                       onAdjustReps={(d) => adjustReps(exIdx, round, d)}
                       onAdjustWeight={(d) => adjustSetWeight(exIdx, round, d)}
                       onValidate={() => logSet(exIdx, round)}
+                      onChrono={(sec) => validerTenue(exIdx, round, sec)}
                     />
                   ))}
                 </div>
@@ -1102,6 +1122,7 @@ export default function LiveSession() {
                       onAdjustReps={(d) => adjustReps(exIdx, setIdx, d)}
                       onAdjustWeight={(d) => adjustSetWeight(exIdx, setIdx, d)}
                       onValidate={() => logSet(exIdx, setIdx)}
+                      onChrono={(sec) => validerTenue(exIdx, setIdx, sec)}
                     />
                   ))}
                 </div>
