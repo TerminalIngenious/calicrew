@@ -692,6 +692,36 @@ body {
   text-align: center;
 }
 
+/* La valeur d'un compteur est un bouton : un tap l'ouvre en saisie. Elle doit
+   donc échapper au rond de 32 px que `.stepper button` donne au + et au −. */
+.stepper .stepper-valeur {
+  width: auto;
+  height: auto;
+  min-width: 3.4rem;
+  padding: 0.1rem 0.35rem;
+  border: none;
+  border-bottom: 1px dashed var(--border);
+  border-radius: 4px;
+  background: transparent;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text);
+  font-family: inherit;
+}
+
+.stepper-saisie {
+  width: 4.2rem;
+  padding: 0.1rem 0.35rem;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 1.1rem;
+  font-weight: 600;
+  font-family: inherit;
+  text-align: center;
+}
+
 /* Live session */
 .progress-bar-container {
   background: var(--bg-card);

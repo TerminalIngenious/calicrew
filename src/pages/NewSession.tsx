@@ -11,9 +11,10 @@ import {
   EXOS_ECHAUFFEMENT, FAMILLES, doseLabel, dureeEstimee, echauffementSuggere, enItem,
 } from '../lib/echauffement';
 import AmrapBuilder from '../components/AmrapBuilder';
+import Stepper from '../components/Stepper';
 import type { AmrapItem } from '../components/AmrapBuilder';
 import type { Exercise, ExerciseLog, WeightType, Program, SetUnit, UserProgress, WarmupItem } from '../types';
-import { ArrowLeft, Plus, Minus, Check, X, Zap, Timer, Weight, Mountain, Route, Gauge, ClipboardList, Pencil, Trash2, Search, Star, Flame } from 'lucide-react';
+import { ArrowLeft, Check, X, Zap, Timer, Weight, Mountain, Route, Gauge, ClipboardList, Pencil, Trash2, Search, Star, Flame } from 'lucide-react';
 
 /** Enlève accents et casse : « Développé » se trouve en tapant « developpe ». */
 function sansAccent(texte: string): string {
@@ -266,6 +267,26 @@ export default function NewSession() {
       sportCo.map((ex) => ({ exercise: ex, duration: 60 }))
     );
     setStep('config');
+  }
+
+  /** Un entier pris au doigt : on arrondit, et jamais sous la borne basse. */
+  function entier(valeur: number, min: number): number {
+    return Math.max(min, Math.round(valeur));
+  }
+
+  function setConfig(index: number, champs: Partial<(typeof exerciseConfigs)[number]>) {
+    setExerciseConfigs((prev) => prev.map((c, i) => (i === index ? { ...c, ...champs } : c)));
+  }
+
+  /*
+   * La charge, au dixième de kilo près et jamais négative.
+   *
+   * `weighted` suit la charge au lieu d'être un réglage à part : une charge
+   * ramenée à zéro laissait l'exercice marqué lesté, donc lesté de rien.
+   */
+  function setPoids(index: number, poids: number) {
+    const kg = Math.max(0, Math.round(poids * 10) / 10);
+    setConfig(index, { weight: kg, weighted: kg > 0 });
   }
 
   function updateConfig(index: number, field: 'targetSets' | 'targetTotal', delta: number) {
@@ -905,47 +926,33 @@ export default function NewSession() {
               </div>
               <div className="config-row">
                 <span>Objectif total</span>
-                <div className="stepper">
-                  <button onClick={() => updateConfig(i, 'targetTotal', config.unit === 'seconds' ? -15 : -5)}>
-                    <Minus size={16} />
-                  </button>
-                  <span>{config.targetTotal}{config.unit === 'seconds' ? ' s' : ''}</span>
-                  <button onClick={() => updateConfig(i, 'targetTotal', config.unit === 'seconds' ? 15 : 5)}>
-                    <Plus size={16} />
-                  </button>
-                </div>
+                <Stepper
+                  label="Objectif total"
+                  valeur={config.targetTotal}
+                  affiche={(v) => `${v}${config.unit === 'seconds' ? ' s' : ''}`}
+                  onDelta={(d) => updateConfig(i, 'targetTotal', d)}
+                  onValeur={(v) => setConfig(i, { targetTotal: entier(v, 1) })}
+                />
               </div>
               <div className="config-row">
                 <span>Séries</span>
-                <div className="stepper">
-                  <button onClick={() => updateConfig(i, 'targetSets', -1)}>
-                    <Minus size={16} />
-                  </button>
-                  <span>{config.targetSets}</span>
-                  <button onClick={() => updateConfig(i, 'targetSets', 1)}>
-                    <Plus size={16} />
-                  </button>
-                </div>
+                <Stepper
+                  label="Séries"
+                  valeur={config.targetSets}
+                  onDelta={(d) => updateConfig(i, 'targetSets', d)}
+                  onValeur={(v) => setConfig(i, { targetSets: entier(v, 1) })}
+                />
               </div>
               <div className="config-row">
                 <span>Poids</span>
-                <div className="stepper">
-                  <button onClick={() => {
-                    setExerciseConfigs((prev) =>
-                      prev.map((c, idx) => idx === i ? { ...c, weight: Math.max(0, c.weight - 0.5), weighted: Math.max(0, c.weight - 0.5) > 0 } : c)
-                    );
-                  }}>
-                    <Minus size={16} />
-                  </button>
-                  <span>{config.weight > 0 ? `${config.weight} kg` : '—'}</span>
-                  <button onClick={() => {
-                    setExerciseConfigs((prev) =>
-                      prev.map((c, idx) => idx === i ? { ...c, weight: c.weight + 0.5, weighted: true } : c)
-                    );
-                  }}>
-                    <Plus size={16} />
-                  </button>
-                </div>
+                <Stepper
+                  label="Poids"
+                  pas={0.5}
+                  valeur={config.weight}
+                  affiche={(v) => (v > 0 ? `${v} kg` : '—')}
+                  onDelta={(d) => setPoids(i, config.weight + d)}
+                  onValeur={(v) => setPoids(i, v)}
+                />
               </div>
               {config.weight > 0 && (
                 <div className="config-row">
