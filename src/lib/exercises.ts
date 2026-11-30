@@ -158,6 +158,37 @@ export const DEFAULT_EXERCISES: Exercise[] = [
   { id: 'ultimate', name: 'Ultimate', category: 'sportco' },
   { id: 'squash', name: 'Squash', category: 'sportco' },
   { id: 'autre-sport-co', name: 'Autre sport co', category: 'sportco' },
+  // Danse : saisie en durée, comme un sport co — on ne compte pas les pas.
+  { id: 'hip-hop', name: 'Hip-hop', category: 'danse' },
+  { id: 'street-dance', name: 'Street dance', category: 'danse' },
+  { id: 'breakdance', name: 'Breakdance', category: 'danse' },
+  { id: 'popping', name: 'Popping', category: 'danse' },
+  { id: 'locking', name: 'Locking', category: 'danse' },
+  { id: 'krump', name: 'Krump', category: 'danse' },
+  { id: 'house-dance', name: 'House dance', category: 'danse' },
+  { id: 'dancehall', name: 'Dancehall', category: 'danse' },
+  { id: 'afro-dance', name: 'Danse afro', category: 'danse' },
+  { id: 'voguing', name: 'Voguing', category: 'danse' },
+  { id: 'k-pop-dance', name: 'K-pop', category: 'danse' },
+  { id: 'twerk', name: 'Twerk', category: 'danse' },
+  { id: 'ragga-jam', name: 'Ragga jam', category: 'danse' },
+  { id: 'danse-classique', name: 'Danse classique', category: 'danse' },
+  { id: 'danse-contemporaine', name: 'Danse contemporaine', category: 'danse' },
+  { id: 'modern-jazz', name: 'Modern jazz', category: 'danse' },
+  { id: 'claquettes', name: 'Claquettes', category: 'danse' },
+  { id: 'flamenco', name: 'Flamenco', category: 'danse' },
+  { id: 'danse-orientale', name: 'Danse orientale', category: 'danse' },
+  { id: 'pole-dance', name: 'Pole dance', category: 'danse' },
+  { id: 'salsa', name: 'Salsa', category: 'danse' },
+  { id: 'bachata', name: 'Bachata', category: 'danse' },
+  { id: 'kizomba', name: 'Kizomba', category: 'danse' },
+  { id: 'tango', name: 'Tango', category: 'danse' },
+  { id: 'rock-danse', name: 'Rock', category: 'danse' },
+  { id: 'valse', name: 'Valse', category: 'danse' },
+  { id: 'danse-country', name: 'Danse country', category: 'danse' },
+  { id: 'danse-de-salon', name: 'Danse de salon', category: 'danse' },
+  { id: 'zumba', name: 'Zumba', category: 'danse' },
+  { id: 'autre-danse', name: 'Autre danse', category: 'danse' },
 ];
 
 export const CATEGORY_LABELS: Record<Exercise['category'], string> = {
@@ -170,7 +201,19 @@ export const CATEGORY_LABELS: Record<Exercise['category'], string> = {
   running: 'Running',
   velo: 'Vélo',
   sportco: 'Sport Co',
+  danse: 'Danse',
 };
+
+/**
+ * Les catégories qui se saisissent en durée seule.
+ *
+ * Ni séries ni répétitions, et pas de distance non plus : un match et un
+ * cours de danse se déclarent par leur durée. Elles partagent donc le même
+ * formulaire, et leur XP se calcule au temps (voir lib/niveaux.ts).
+ */
+export function estDuree(categorie: string): boolean {
+  return categorie === 'sportco' || categorie === 'danse';
+}
 
 /**
  * L'unité que le nom d'un exercice laisse deviner.

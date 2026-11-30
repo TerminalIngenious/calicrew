@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ArrowLeft, Check, Plus, Minus, Timer, Trash2, Weight, X } from 'lucide-react';
-import { CATEGORY_LABELS, DEFAULT_EXERCISES } from '../lib/exercises';
+import { CATEGORY_LABELS, DEFAULT_EXERCISES, estDuree } from '../lib/exercises';
 import {
   AMRAP_MAX_ITEMS, AMRAP_MAX_MINUTES, AMRAP_MIN_MINUTES, AMRAP_PRESETS,
 } from '../lib/amrap';
@@ -27,7 +27,7 @@ const BY_CATEGORY = (() => {
   const map = new Map<string, Exercise[]>();
   for (const ex of DEFAULT_EXERCISES) {
     // Un sport collectif ou une sortie vélo ne s'enchaîne pas en circuit.
-    if (ex.category === 'sportco' || ex.category === 'velo' || ex.category === 'running') continue;
+    if (estDuree(ex.category) || ex.category === 'velo' || ex.category === 'running') continue;
     map.set(ex.category, [...(map.get(ex.category) || []), ex]);
   }
   return [...map.entries()];

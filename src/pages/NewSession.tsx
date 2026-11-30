@@ -4,7 +4,7 @@ import { useUserSessions } from '../contexts/SessionsContext';
 import { useNavigate } from 'react-router-dom';
 import { collection, addDoc, query, where, getDocs, getDoc, setDoc, updateDoc, deleteDoc, doc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
-import { DEFAULT_EXERCISES, CATEGORY_LABELS } from '../lib/exercises';
+import { DEFAULT_EXERCISES, CATEGORY_LABELS, estDuree } from '../lib/exercises';
 import { buildAmrapExercises } from '../lib/amrap';
 import { accordeXpProfil, xpSeance } from '../lib/niveaux';
 import {
@@ -241,10 +241,10 @@ export default function NewSession() {
 
   function goToConfig() {
     const normal = selectedExercises.filter(
-      (ex) => !isDistanceBased(ex.category) && ex.category !== 'sportco'
+      (ex) => !isDistanceBased(ex.category) && !estDuree(ex.category)
     );
     const running = selectedExercises.filter((ex) => isDistanceBased(ex.category));
-    const sportCo = selectedExercises.filter((ex) => ex.category === 'sportco');
+    const sportCo = selectedExercises.filter((ex) => estDuree(ex.category));
     setExerciseConfigs(
       normal.map((ex) => {
         const unit: SetUnit = ex.defaultUnit === 'seconds' ? 'seconds' : 'reps';
@@ -335,7 +335,9 @@ export default function NewSession() {
     const sportCoExercises: ExerciseLog[] = sportCoConfigs.map((c) => ({
       exerciseId: c.exercise.id,
       exerciseName: c.exercise.name,
-      exerciseCategory: 'sportco',
+      // La vraie catégorie, et non « sportco » en dur : une séance de danse
+      // s'affiche en danse dans l'historique et compte dans ses stats.
+      exerciseCategory: c.exercise.category,
       targetSets: 1,
       targetReps: 1,
       sets: [{ reps: 1, completed: true }],
@@ -729,6 +731,9 @@ export default function NewSession() {
   const isRunningOnly = exerciseConfigs.length === 0 && runningConfigs.length > 0 && sportCoConfigs.length === 0;
   const isVeloOnly = isRunningOnly && runningConfigs.every((c) => c.exercise.category === 'velo');
   const isSportCoOnly = exerciseConfigs.length === 0 && runningConfigs.length === 0 && sportCoConfigs.length > 0;
+  /* Danse et sport co partagent le formulaire, pas le vocabulaire : annoncer
+     « Log sport co » au-dessus d'un cours de salsa serait faux. */
+  const isDanseOnly = isSportCoOnly && sportCoConfigs.every((c) => c.exercise.category === 'danse');
   const sportCoTotalMin = sportCoConfigs.reduce((sum, c) => sum + c.duration, 0);
   /*
    * L'XP que la saisie rapportera, calculée avec la formule des séances.
@@ -745,7 +750,7 @@ export default function NewSession() {
   const sportCoPreviewXp = xpSeance({
     duration: sportCoTotalMin * 60,
     exercises: sportCoConfigs.map((c) => ({
-      exerciseId: c.exercise.id, exerciseName: c.exercise.name, exerciseCategory: 'sportco',
+      exerciseId: c.exercise.id, exerciseName: c.exercise.name, exerciseCategory: c.exercise.category,
       targetSets: 1, targetReps: 1, sets: [], runDuration: c.duration * 60,
     })),
   });
@@ -783,7 +788,7 @@ export default function NewSession() {
             <span className="exo-kicker">Nouvelle séance</span>
           </div>
           <h1 className="exo-titre">
-            {isVeloOnly ? 'Log vélo' : isRunningOnly ? 'Log running' : isSportCoOnly ? 'Log sport co' : 'Objectifs'}
+            {isVeloOnly ? 'Log vélo' : isRunningOnly ? 'Log running' : isDanseOnly ? 'Log danse' : isSportCoOnly ? 'Log sport co' : 'Objectifs'}
           </h1>
           <p className="exo-sous">
             {isRunningOnly || isSportCoOnly
@@ -826,7 +831,7 @@ export default function NewSession() {
             <Zap size={16} />
             <span>
               {sportCoPreviewXp} XP gagnés
-              <em>pour ton niveau de profil, selon le temps de jeu</em>
+              <em>pour ton niveau de profil, selon la durée</em>
             </span>
           </div>
         )}

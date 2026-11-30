@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { collection, query, where, getDocs, addDoc, updateDoc, deleteDoc, doc } from 'firebase/firestore';
 import { passeCache, docsEnCache } from '../lib/lectureCache';
 import { db } from '../lib/firebase';
-import { DEFAULT_EXERCISES, CATEGORY_LABELS } from '../lib/exercises';
+import { DEFAULT_EXERCISES, CATEGORY_LABELS, estDuree } from '../lib/exercises';
 import type { Program, ProgramExercise, Exercise, WeightType, SetUnit } from '../types';
 import { AMRAP_MAX_MINUTES, AMRAP_MIN_MINUTES } from '../lib/amrap';
 import { Plus, Minus, Trash2, ArrowLeft, X, Globe, Lock, Pencil, Timer, Zap } from 'lucide-react';
@@ -169,7 +169,7 @@ export default function Programs() {
   if (editor) {
     const isEdit = editor.mode === 'edit';
     const allExercises = [...DEFAULT_EXERCISES, ...customExercises].filter(
-      (e) => e.category !== 'running' && e.category !== 'velo' && e.category !== 'sportco'
+      (e) => e.category !== 'running' && e.category !== 'velo' && !estDuree(e.category)
     );
     const categories = [...new Set(allExercises.map((e) => e.category))] as Exercise['category'][];
 

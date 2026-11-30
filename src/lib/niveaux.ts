@@ -43,7 +43,7 @@ const MINUTES_MAX = 120;
 const TONNAGE_MAX = 15000;
 
 /** Les catégories qui se mesurent en temps et en distance, pas en séries. */
-const CATEGORIES_ENDURANCE = ['running', 'velo', 'sportco'];
+const CATEGORIES_ENDURANCE = ['running', 'velo', 'sportco', 'danse'];
 
 export function estEndurance(ex: Pick<ExerciseLog, 'exerciseCategory'>): boolean {
   return CATEGORIES_ENDURANCE.includes(ex.exerciseCategory || '');

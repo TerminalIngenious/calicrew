@@ -8,7 +8,7 @@ import type { Session, Exercise, ExerciseLog, UserProgress } from '../types';
 import { ArrowLeft, Check, ChevronDown, ChevronUp, Square, Play, Settings, Calendar, Trash2, Pencil, Plus, Minus, X } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
-import { CATEGORY_LABELS, DEFAULT_EXERCISES } from '../lib/exercises';
+import { CATEGORY_LABELS, DEFAULT_EXERCISES, estDuree } from '../lib/exercises';
 import { amrapTitle, chargeLabel, circuitLabel, materializeAmrapSets, repsPerRound, roundTotals } from '../lib/amrap';
 import { accordeXpProfil, xpSeance } from '../lib/niveaux';
 import type { GainSeance } from '../lib/niveaux';
@@ -495,7 +495,7 @@ export default function LiveSession() {
     (e) =>
       e.category !== 'running' &&
       e.category !== 'velo' &&
-      e.category !== 'sportco' &&
+      !estDuree(e.category) &&
       !inSession.has(e.id)
   );
   const addableCategories = [...new Set(addableExercises.map((e) => e.category))];
@@ -650,7 +650,7 @@ export default function LiveSession() {
         ) : (
           <div className="recap-exercises">
             {session.exercises.map((ex, exIdx) => {
-              if (ex.exerciseCategory === 'sportco') {
+              if (estDuree(ex.exerciseCategory || '')) {
                 return (
                   <div key={exIdx} className="recap-exercise-card">
                     <div className="recap-exercise-header">

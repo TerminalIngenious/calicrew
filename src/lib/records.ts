@@ -21,7 +21,7 @@ export const RECORD_UNITS: { value: RecordUnit; label: string; hint: string }[] 
 
 /** Ordre d'affichage des catégories, le même que la liste d'exercices. */
 export const CATEGORY_ORDER: Exercise['category'][] = [
-  'push', 'pull', 'legs', 'core', 'skill', 'crossfit', 'running', 'velo', 'sportco',
+  'push', 'pull', 'legs', 'core', 'skill', 'crossfit', 'running', 'velo', 'sportco', 'danse',
 ];
 
 /** Une charge ne se cumule qu'avec un record en reps ou en temps. */

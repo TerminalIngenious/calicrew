@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Trophy, ChevronDown, Plus, Pencil, Trash2 } from 'lucide-react';
-import { CATEGORY_LABELS, DEFAULT_EXERCISES } from '../lib/exercises';
+import { CATEGORY_LABELS, DEFAULT_EXERCISES, estDuree } from '../lib/exercises';
 import {
   RECORD_UNITS, acceptsWeight, formatRecordValue, groupRecords,
   makeRecordId, recordDetail, useRecords,
@@ -41,7 +41,7 @@ function toDraft(pr?: PersonalRecord): Draft {
 /** Unité suggérée par l'exercice : un gainage se mesure en temps, pas en reps. */
 function suggestUnit(ex: Exercise): RecordUnit {
   if (ex.category === 'running' || ex.category === 'velo') return 'km';
-  if (ex.category === 'sportco') return 'seconds';
+  if (estDuree(ex.category)) return 'seconds';
   return ex.defaultUnit === 'seconds' ? 'seconds' : 'reps';
 }
 
