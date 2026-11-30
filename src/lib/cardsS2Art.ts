@@ -55,7 +55,7 @@ export const S2_ART: Record<string, CardArt> = {
   's2-ciao-energy': {
     numero: '001/049', prenom: '', nom: 'Ciao Energy',
     ligne: 1, valeur: 95,
-    citation: 'Ce n\'est pas un partenariat.',
+    citation: 'L\'energy drink parfaite existe enfin.',
     photo: '/photos/s2-ciao-energy.webp',
     stats: [{ nom: 'Hype', valeur: 99 }, { nom: 'Marge', valeur: 96 }, { nom: 'Caféine', valeur: 93 }, { nom: 'Placement', valeur: 98 }, { nom: 'Prix', valeur: 91 }],
     competences: [
@@ -91,7 +91,7 @@ export const S2_ART: Record<string, CardArt> = {
   's2-xddl': {
     numero: '003/049', prenom: 'Xavier', nom: 'Dupont de Ligonnès',
     ligne: 3, valeur: 91,
-    citation: 'Nous partons vivre en Australie.',
+    citation: 'Je vais coucher les enfants.',
     photo: '/photos/s2-xddl.webp',
     stats: [{ nom: 'Discrétion', valeur: 99 }, { nom: 'Cavale', valeur: 97 }, { nom: 'Mythomanie', valeur: 94 }, { nom: 'Sang-froid', valeur: 88 }, { nom: 'Mystère', valeur: 100 }],
     competences: [
@@ -109,7 +109,7 @@ export const S2_ART: Record<string, CardArt> = {
   's2-hitler': {
     numero: '004/049', prenom: 'Adolf', nom: 'Hitler',
     ligne: 2, valeur: 90,
-    citation: 'Je voulais devenir peintre.',
+    citation: 'L\'anéantissement de la race juif en Europe',
     photo: '/photos/s2-hitler.webp',
     stats: [{ nom: 'Peinture', valeur: 11 }, { nom: 'Stratégie', valeur: 23 }, { nom: 'Moustache', valeur: 99 }, { nom: 'Colère', valeur: 97 }, { nom: 'Testicules', valeur: 50 }],
     competences: [
@@ -145,7 +145,7 @@ export const S2_ART: Record<string, CardArt> = {
   's2-zeus': {
     numero: '006/049', prenom: '', nom: 'Zeus',
     ligne: 9, valeur: 89,
-    citation: 'C\'est pas moi, c\'est le cygne.',
+    citation: 'Quand je parle, c\'est le ciel qui gronde.',
     photo: '/photos/s2-zeus.webp',
     stats: [{ nom: 'Foudre', valeur: 99 }, { nom: 'Infidélité', valeur: 100 }, { nom: 'Déguisement', valeur: 95 }, { nom: 'Enfants', valeur: 98 }, { nom: 'Fidélité', valeur: 1 }],
     competences: [
@@ -181,7 +181,7 @@ export const S2_ART: Record<string, CardArt> = {
   's2-mister-v': {
     numero: '008/049', prenom: 'Mister', nom: 'V',
     ligne: 1, valeur: 84,
-    citation: 'La vraie pizza de la mama… surgelée.',
+    citation: 'Je ne jouerai pas, même si je peux me débrouiller en tant que milieu droit.',
     photo: '/photos/s2-mister-v.webp',
     stats: [{ nom: 'Pizza', valeur: 96 }, { nom: 'Surgelés', valeur: 92 }, { nom: 'Prix', valeur: 88 }, { nom: 'Humour', valeur: 85 }, { nom: 'Rap', valeur: 70 }],
     competences: [
@@ -199,7 +199,7 @@ export const S2_ART: Record<string, CardArt> = {
   's2-ed-gein': {
     numero: '009/049', prenom: 'Ed', nom: 'Gein',
     ligne: 3, valeur: 83,
-    citation: 'Maman avait toujours raison.',
+    citation: 'I was sort of in a daze-like.',
     photo: '/photos/s2-ed-gein.webp',
     stats: [{ nom: 'Inspiration', valeur: 99 }, { nom: 'Lien maternel', valeur: 100 }, { nom: 'Isolement', valeur: 95 }, { nom: 'Discrétion', valeur: 70 }, { nom: 'Sociabilité', valeur: 5 }],
     competences: [
@@ -235,7 +235,7 @@ export const S2_ART: Record<string, CardArt> = {
   's2-jeffrey-dahmer': {
     numero: '011/049', prenom: 'Jeffrey', nom: 'Dahmer',
     ligne: 3, valeur: 86,
-    citation: 'Vous avez vu ma série ?',
+    citation: 'I didn\'t ever want freedom.',
     photo: '/photos/s2-jeffrey-dahmer.webp',
     stats: [{ nom: 'Audience Netflix', valeur: 99 }, { nom: 'Calme', valeur: 92 }, { nom: 'Lunettes', valeur: 90 }, { nom: 'Discrétion', valeur: 80 }, { nom: 'Sociabilité', valeur: 10 }],
     competences: [
@@ -289,7 +289,7 @@ export const S2_ART: Record<string, CardArt> = {
   's2-loki': {
     numero: '014/049', prenom: '', nom: 'Loki',
     ligne: 9, valeur: 81,
-    citation: 'Je peux tout expliquer.',
+    citation: 'J\'ai engendré le loup, le serpent et la reine des morts.',
     photo: '/photos/s2-loki.webp',
     stats: [{ nom: 'Ruse', valeur: 100 }, { nom: 'Chaos', valeur: 99 }, { nom: 'Métamorphose', valeur: 97 }, { nom: 'Paternité', valeur: 95 }, { nom: 'Loyauté', valeur: 5 }],
     competences: [
@@ -307,7 +307,7 @@ export const S2_ART: Record<string, CardArt> = {
   's2-ricky-ross': {
     numero: '015/049', prenom: 'Ricky Donnell', nom: 'Ross',
     ligne: 6, valeur: 80,
-    citation: 'Le vrai Rick Ross, c\'est moi.',
+    citation: 'The real Rick Ross is not a rapper.',
     photo: '/photos/s2-ricky-ross.webp',
     stats: [{ nom: 'Business', valeur: 96 }, { nom: 'Réseau', valeur: 95 }, { nom: 'Autoroutes', valeur: 90 }, { nom: 'Reconversion', valeur: 88 }, { nom: 'Lecture', valeur: 70 }],
     competences: [
@@ -325,7 +325,7 @@ export const S2_ART: Record<string, CardArt> = {
   's2-tibo-inshape': {
     numero: '016/049', prenom: 'Tibo', nom: 'InShape',
     ligne: 1, valeur: 70,
-    citation: 'Il faut bien payer les charges.',
+    citation: 'Énorme et sec !',
     photo: '/photos/s2-tibo-inshape.webp',
     stats: [{ nom: 'Dédicaces', valeur: 99 }, { nom: 'Muscle', valeur: 95 }, { nom: 'Vues', valeur: 93 }, { nom: 'Business', valeur: 92 }, { nom: 'Image', valeur: 40 }],
     competences: [
@@ -361,7 +361,7 @@ export const S2_ART: Record<string, CardArt> = {
   's2-pouyanne': {
     numero: '018/049', prenom: 'Patrick', nom: 'Pouyanné',
     ligne: 5, valeur: 64,
-    citation: '13 milliards ? C\'est en baisse.',
+    citation: 'Je suis fatigué de cette accusation.',
     photo: '/photos/s2-pouyanne.webp',
     stats: [{ nom: 'Pétrole', valeur: 99 }, { nom: 'Dividendes', valeur: 97 }, { nom: 'Greenwashing', valeur: 90 }, { nom: 'Écologie', valeur: 8 }, { nom: 'Impôts FR', valeur: 5 }],
     competences: [
@@ -379,7 +379,7 @@ export const S2_ART: Record<string, CardArt> = {
   's2-cronos': {
     numero: '019/049', prenom: '', nom: 'Cronos',
     ligne: 9, valeur: 76,
-    citation: 'Je les ai tous avalés… sauf un.',
+    citation: 'Aucun de mes enfants ne prendra mon trône.',
     photo: '/photos/s2-cronos.webp',
     stats: [{ nom: 'Appétit', valeur: 99 }, { nom: 'Paranoïa', valeur: 95 }, { nom: 'Faux', valeur: 90 }, { nom: 'Vigilance', valeur: 30 }, { nom: 'Paternité', valeur: 2 }],
     competences: [
@@ -415,7 +415,7 @@ export const S2_ART: Record<string, CardArt> = {
   's2-atoum': {
     numero: '021/049', prenom: '', nom: 'Atoum',
     ligne: 9, valeur: 66,
-    citation: 'J\'ai tout fait tout seul.',
+    citation: 'Je suis né de moi-même, et de moi sont nés les dieux.',
     photo: '/photos/s2-atoum.webp',
     stats: [{ nom: 'Autonomie', valeur: 100 }, { nom: 'Création', valeur: 99 }, { nom: 'Main droite', valeur: 98 }, { nom: 'Solitude', valeur: 95 }, { nom: 'Sociabilité', valeur: 10 }],
     competences: [
@@ -433,7 +433,7 @@ export const S2_ART: Record<string, CardArt> = {
   's2-freud': {
     numero: '022/049', prenom: 'Sigmund', nom: 'Freud',
     ligne: 7, valeur: 75,
-    citation: 'Parfois, un cigare n\'est qu\'un cigare.',
+    citation: 'Le moi n\'est pas maître dans sa propre maison.',
     photo: '/photos/s2-freud.webp',
     stats: [{ nom: 'Obsession maman', valeur: 100 }, { nom: 'Psychanalyse', valeur: 99 }, { nom: 'Cigares', valeur: 97 }, { nom: 'Divan', valeur: 95 }, { nom: 'Rigueur', valeur: 35 }],
     competences: [
@@ -451,7 +451,7 @@ export const S2_ART: Record<string, CardArt> = {
   's2-aristote': {
     numero: '023/049', prenom: '', nom: 'Aristote',
     ligne: 7, valeur: 74,
-    citation: 'La femme est un homme incomplet.',
+    citation: 'les femmes étaient des hommes incomplets',
     photo: '/photos/s2-aristote.webp',
     stats: [{ nom: 'Logique', valeur: 99 }, { nom: 'Sexisme', valeur: 95 }, { nom: 'Pédagogie', valeur: 92 }, { nom: 'Barbe', valeur: 90 }, { nom: 'Physique', valeur: 20 }],
     competences: [
@@ -505,7 +505,7 @@ export const S2_ART: Record<string, CardArt> = {
   's2-staline': {
     numero: '026/049', prenom: 'Joseph', nom: 'Staline',
     ligne: 2, valeur: 78,
-    citation: 'Pas d\'homme, pas de problème.',
+    citation: 'Le pape ! Combien a-t-il de divisions ?',
     photo: '/photos/s2-staline.webp',
     stats: [{ nom: 'Paranoïa', valeur: 100 }, { nom: 'Moustache', valeur: 98 }, { nom: 'Retouches', valeur: 95 }, { nom: 'Pipe', valeur: 90 }, { nom: 'Confiance', valeur: 2 }],
     competences: [
@@ -523,7 +523,7 @@ export const S2_ART: Record<string, CardArt> = {
   's2-netanyahou': {
     numero: '027/049', prenom: 'Benyamin', nom: 'Netanyahou',
     ligne: 2, valeur: 73,
-    citation: 'Le magicien revient toujours.',
+    citation: 'Nous serons Athènes et super-Sparte.',
     photo: '/photos/s2-netanyahou.webp',
     stats: [{ nom: 'Longévité', valeur: 99 }, { nom: 'Survie', valeur: 97 }, { nom: 'Coalitions', valeur: 92 }, { nom: 'Avocats', valeur: 90 }, { nom: 'Popularité', valeur: 45 }],
     competences: [
@@ -559,7 +559,7 @@ export const S2_ART: Record<string, CardArt> = {
   's2-bruel': {
     numero: '029/049', prenom: 'Patrick', nom: 'Bruel',
     ligne: 4, valeur: 67,
-    citation: 'Tapis !',
+    citation: 'Je pouvais ne pas jouer pendant six mois, un an, sans problème.',
     photo: '/photos/s2-bruel.webp',
     stats: [{ nom: 'Bluff', valeur: 97 }, { nom: 'Poker', valeur: 95 }, { nom: 'Chanson', valeur: 85 }, { nom: 'Cinéma', valeur: 75 }, { nom: 'Popularité', valeur: 50 }],
     competences: [
@@ -595,7 +595,7 @@ export const S2_ART: Record<string, CardArt> = {
   's2-schopenhauer': {
     numero: '031/049', prenom: 'Arthur', nom: 'Schopenhauer',
     ligne: 7, valeur: 58,
-    citation: 'La vie oscille, comme un pendule, de la souffrance à l\'ennui.',
+    citation: 'Toute votre vie oscille, comme un pendule, de droite à gauche, de la souffrance à l\'ennui.',
     photo: '/photos/s2-schopenhauer.webp',
     stats: [{ nom: 'Pessimisme', valeur: 100 }, { nom: 'Caniches', valeur: 95 }, { nom: 'Favoris', valeur: 92 }, { nom: 'Misogynie', valeur: 90 }, { nom: 'Optimisme', valeur: 0 }],
     competences: [
@@ -613,7 +613,7 @@ export const S2_ART: Record<string, CardArt> = {
   's2-le-peuple': {
     numero: '032/049', prenom: '', nom: 'Le peuple',
     ligne: 7, valeur: 45,
-    citation: 'J\'ai vu une vidéo sur TikTok.',
+    citation: 'Du pain et des jeux !',
     photo: '/photos/s2-le-peuple.webp',
     stats: [{ nom: 'Nombre', valeur: 100 }, { nom: 'Râlage', valeur: 99 }, { nom: 'Scroll', valeur: 97 }, { nom: 'Mémoire', valeur: 5 }, { nom: 'Réflexion', valeur: 3 }],
     competences: [
@@ -631,7 +631,7 @@ export const S2_ART: Record<string, CardArt> = {
   's2-fourniret': {
     numero: '033/049', prenom: 'Michel', nom: 'Fourniret',
     ligne: 3, valeur: 63,
-    citation: 'Je ne parlerai qu\'à mon avocat.',
+    citation: 'Sans huis clos, bouche cousue.',
     photo: null,
     stats: [{ nom: 'Condamnations', valeur: 95 }, { nom: 'Aveux tardifs', valeur: 90 }, { nom: 'Discrétion', valeur: 70 }, { nom: 'Calme', valeur: 60 }, { nom: 'Remords', valeur: 0 }],
     competences: [
@@ -649,7 +649,7 @@ export const S2_ART: Record<string, CardArt> = {
   's2-natoo': {
     numero: '034/049', prenom: '', nom: 'Natoo',
     ligne: 1, valeur: 54,
-    citation: 'Abonnez-vous, c\'est gratuit.',
+    citation: 'Ma démarche est sincère.',
     photo: '/photos/s2-natoo.webp',
     stats: [{ nom: 'Ancienneté', valeur: 95 }, { nom: 'Placements', valeur: 92 }, { nom: 'Humour', valeur: 90 }, { nom: 'Vidéos', valeur: 86 }, { nom: 'Polémiques', valeur: 30 }],
     competences: [
@@ -667,7 +667,7 @@ export const S2_ART: Record<string, CardArt> = {
   's2-joyca': {
     numero: '035/049', prenom: '', nom: 'Joyca',
     ligne: 1, valeur: 52,
-    citation: 'Ça sent bon ? C\'est mon parfum.',
+    citation: 'Une agence de voyages olfactifs.',
     photo: '/photos/s2-joyca.webp',
     stats: [{ nom: 'Parfums', valeur: 95 }, { nom: 'Concepts', valeur: 90 }, { nom: 'Vues', valeur: 88 }, { nom: 'Hype', valeur: 85 }, { nom: 'Prix', valeur: 80 }],
     competences: [
@@ -685,7 +685,7 @@ export const S2_ART: Record<string, CardArt> = {
   's2-maghla': {
     numero: '036/049', prenom: '', nom: 'Maghla',
     ligne: 1, valeur: 51,
-    citation: '100 % polyester, 100 % amour.',
+    citation: 'Des fois j\'ai plus de monde quand on parle d\'économie.',
     photo: '/photos/s2-maghla.webp',
     stats: [{ nom: 'Polyester', valeur: 99 }, { nom: 'Stream', valeur: 92 }, { nom: 'Chat', valeur: 90 }, { nom: 'Gaming', valeur: 85 }, { nom: 'Merch', valeur: 80 }],
     competences: [
@@ -721,7 +721,7 @@ export const S2_ART: Record<string, CardArt> = {
   's2-franco': {
     numero: '038/049', prenom: 'Francisco', nom: 'Franco',
     ligne: 2, valeur: 60,
-    citation: 'Je suis toujours mort.',
+    citation: 'Conscient de ma responsabilité devant Dieu et devant l\'Histoire.',
     photo: '/photos/s2-franco.webp',
     stats: [{ nom: 'Longévité', valeur: 98 }, { nom: 'Censure', valeur: 95 }, { nom: 'Ennui', valeur: 90 }, { nom: 'Taille', valeur: 30 }, { nom: 'Charisme', valeur: 20 }],
     competences: [
@@ -757,7 +757,7 @@ export const S2_ART: Record<string, CardArt> = {
   's2-6ix9ine': {
     numero: '040/049', prenom: '', nom: '6ix9ine',
     ligne: 4, valeur: 48,
-    citation: 'Snitches get riches.',
+    citation: 'I tell everybody all of the time to test my gangsta.',
     photo: '/photos/s2-6ix9ine.webp',
     stats: [{ nom: 'Cheveux', valeur: 100 }, { nom: 'Balance', valeur: 99 }, { nom: 'Tatouages', valeur: 95 }, { nom: 'Sécurité', valeur: 30 }, { nom: 'Crédibilité', valeur: 5 }],
     competences: [
@@ -775,7 +775,7 @@ export const S2_ART: Record<string, CardArt> = {
   's2-booba-kaaris': {
     numero: '041/049', prenom: '', nom: 'Booba & Kaaris',
     ligne: 4, valeur: 57,
-    citation: 'On se retrouve au duty free.',
+    citation: 'Je te propose un octogone… sans arbitre, sans règles.',
     photo: '/photos/s2-booba-kaaris.webp',
     stats: [{ nom: 'Clash', valeur: 100 }, { nom: 'Bagarre', valeur: 95 }, { nom: 'Tweets', valeur: 92 }, { nom: 'Duty free', valeur: 90 }, { nom: 'Réconciliation', valeur: 5 }],
     competences: [
@@ -793,7 +793,7 @@ export const S2_ART: Record<string, CardArt> = {
   's2-freeze-corleone': {
     numero: '042/049', prenom: '', nom: 'Freeze Corleone',
     ligne: 4, valeur: 56,
-    citation: '667, demande pas.',
+    citation: 'Enfin libre.',
     photo: '/photos/s2-freeze-corleone.webp',
     stats: [{ nom: 'Références', valeur: 99 }, { nom: 'Polémique', valeur: 97 }, { nom: 'Flow', valeur: 95 }, { nom: 'Complot', valeur: 90 }, { nom: 'Tournée', valeur: 30 }],
     competences: [
@@ -865,7 +865,7 @@ export const S2_ART: Record<string, CardArt> = {
   's2-mengele': {
     numero: '046/049', prenom: 'Josef', nom: 'Mengele',
     ligne: 8, valeur: 50,
-    citation: 'Ce n\'est pas mon vrai nom.',
+    citation: 'J\'ai dû faire mon devoir, exécuter les ordres.',
     photo: '/photos/s2-mengele.webp',
     stats: [{ nom: 'Faux noms', valeur: 97 }, { nom: 'Fuite', valeur: 95 }, { nom: 'Brésil', valeur: 90 }, { nom: 'Natation', valeur: 5 }, { nom: 'Justice', valeur: 0 }],
     competences: [
@@ -883,7 +883,7 @@ export const S2_ART: Record<string, CardArt> = {
   's2-maduro': {
     numero: '047/049', prenom: 'Nicolás', nom: 'Maduro',
     ligne: 2, valeur: 47,
-    citation: 'J\'ai été kidnappé.',
+    citation: 'Je suis un président kidnappé. Je suis un prisonnier de guerre.',
     photo: '/photos/s2-maduro.webp',
     stats: [{ nom: 'Conduite de bus', valeur: 99 }, { nom: 'Moustache', valeur: 92 }, { nom: 'Mysticisme', valeur: 85 }, { nom: 'Élections', valeur: 10 }, { nom: 'Liberté', valeur: 0 }],
     competences: [
@@ -901,7 +901,7 @@ export const S2_ART: Record<string, CardArt> = {
   's2-poseidon': {
     numero: '048/049', prenom: '', nom: 'Poséidon',
     ligne: 9, valeur: 49,
-    citation: 'Ça va secouer.',
+    citation: 'La mer n\'oublie jamais ceux qui me défient.',
     photo: '/photos/s2-poseidon.webp',
     stats: [{ nom: 'Chevaux', valeur: 99 }, { nom: 'Trident', valeur: 97 }, { nom: 'Séismes', valeur: 95 }, { nom: 'Humeur', valeur: 30 }, { nom: 'Fidélité', valeur: 5 }],
     competences: [
@@ -919,7 +919,7 @@ export const S2_ART: Record<string, CardArt> = {
   's2-thor': {
     numero: '049/049', prenom: '', nom: 'Thor',
     ligne: 9, valeur: 46,
-    citation: 'Il est où mon marteau ?',
+    citation: 'Tant que je tiens Mjöllnir, Asgard ne tombera pas.',
     photo: '/photos/s2-thor.webp',
     stats: [{ nom: 'Force', valeur: 100 }, { nom: 'Marteau', valeur: 99 }, { nom: 'Appétit', valeur: 95 }, { nom: 'Déguisement', valeur: 60 }, { nom: 'QI', valeur: 25 }],
     competences: [
