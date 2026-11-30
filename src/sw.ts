@@ -116,7 +116,20 @@ self.addEventListener('push', (event: PushEvent) => {
       // Sans icône envoyée, celle de l'app. L'event envoie la sienne : le
       // même logo, en vert.
       icon: payload.icon || '/icon-192.png',
-      badge: payload.icon || '/icon-192.png',
+      /*
+       * La pastille de la barre d'état, et jamais l'icône de l'app.
+       *
+       * Android ne garde que le canal alpha de cette image-là : il jette la
+       * couleur et teinte la forme. L'icône de l'app est un carré plein, donc
+       * opaque de bord à bord — elle arrivait en carré blanc, sans rien qui
+       * dise CaliCrew. `badge-96.png` est une silhouette sur fond
+       * transparent, dessinée par outils/badge-notif.py.
+       *
+       * Fixe, même quand le serveur envoie son icône : une notification
+       * d'event a bien droit à son visuel en grand, pas à une pastille à
+       * elle.
+       */
+      badge: '/badge-96.png',
       tag: payload.tag || 'calicrew',
       /*
        * Réalerter à chaque remplacement.
