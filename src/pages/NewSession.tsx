@@ -4,7 +4,7 @@ import { useUserSessions } from '../contexts/SessionsContext';
 import { useNavigate } from 'react-router-dom';
 import { collection, addDoc, query, where, getDocs, getDoc, setDoc, updateDoc, deleteDoc, doc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
-import { DEFAULT_EXERCISES, CATEGORY_LABELS, uniteProbable } from '../lib/exercises';
+import { DEFAULT_EXERCISES, CATEGORY_LABELS } from '../lib/exercises';
 import { buildAmrapExercises } from '../lib/amrap';
 import { accordeXpProfil, xpSeance } from '../lib/niveaux';
 import {
@@ -41,16 +41,6 @@ export default function NewSession() {
     { exercise: Exercise; duration: number }[]
   >([]);
   const [customExercises, setCustomExercises] = useState<Exercise[]>([]);
-  const [showAddExercise, setShowAddExercise] = useState(false);
-  const [newExName, setNewExName] = useState('');
-  const [newExCategory, setNewExCategory] = useState<Exercise['category']>('push');
-  const [newExWeighted, setNewExWeighted] = useState(false);
-  const [newExUnit, setNewExUnit] = useState<SetUnit>('reps');
-  /* Vrai dès que la personne a touché le sélecteur d'unité. Tant qu'elle n'y
-     a pas touché, le nom qu'elle tape le pilote ; après, on ne touche plus à
-     son choix — deviner par-dessus une décision serait insupportable. */
-  const [uniteChoisie, setUniteChoisie] = useState(false);
-  const [addingExo, setAddingExo] = useState(false);
   const [editingExo, setEditingExo] = useState<Exercise | null>(null);
   const [editExoName, setEditExoName] = useState('');
   const [editExoCategory, setEditExoCategory] = useState<Exercise['category']>('push');
@@ -157,39 +147,6 @@ export default function NewSession() {
     const q = query(collection(db, 'customExercises'), where('userId', '==', user.uid));
     const snap = await getDocs(q);
     setCustomExercises(snap.docs.map((d) => ({ id: d.id, ...d.data() } as Exercise)));
-  }
-
-  async function addCustomExercise() {
-    if (!newExName.trim() || !user || addingExo) return;
-    setAddingExo(true);
-    try {
-      const docRef = await addDoc(collection(db, 'customExercises'), {
-        name: newExName.trim(),
-        category: newExCategory,
-        isCustom: true,
-        canBeWeighted: newExWeighted,
-        defaultUnit: newExUnit,
-        userId: user.uid,
-      });
-      const newEx: Exercise = {
-        id: docRef.id,
-        name: newExName.trim(),
-        category: newExCategory,
-        isCustom: true,
-        canBeWeighted: newExWeighted,
-        defaultUnit: newExUnit,
-      };
-      setCustomExercises((prev) => [...prev, newEx]);
-      setNewExName('');
-      setNewExWeighted(false);
-      setNewExUnit('reps');
-      setUniteChoisie(false);
-      setShowAddExercise(false);
-    } catch (err) {
-      console.error('Erreur ajout exercice:', err);
-      alert('Erreur lors de l\'ajout. Vérifie les règles Firestore.');
-    }
-    setAddingExo(false);
   }
 
   function openEditExo(ex: Exercise) {
@@ -672,87 +629,8 @@ export default function NewSession() {
               </div>
             )}
 
-            <button className="add-exercise-btn" onClick={() => setShowAddExercise(true)}>
-              <Plus size={16} /> Ajouter un exercice
-            </button>
           </div>
         </div>
-
-        {showAddExercise && (
-          <div className="modal-overlay">
-            <div className="modal-card">
-              <div className="modal-card-header">
-                <h3>Nouvel exercice</h3>
-                <button className="icon-btn" onClick={() => setShowAddExercise(false)}>
-                  <X size={18} />
-                </button>
-              </div>
-              <div className="add-exercise-form">
-                <input
-                  type="text"
-                  placeholder="Nom de l'exercice"
-                  value={newExName}
-                  onChange={(e) => {
-                    setNewExName(e.target.value);
-                    if (uniteChoisie) return;
-                    const devinee = uniteProbable(e.target.value);
-                    if (devinee) setNewExUnit(devinee);
-                  }}
-                  autoFocus
-                />
-                <div className="category-picker">
-                  {(Object.entries(CATEGORY_LABELS) as [Exercise['category'], string][]).map(([key, label]) => (
-                    <button
-                      key={key}
-                      className={`category-chip ${newExCategory === key ? 'active' : ''}`}
-                      onClick={() => setNewExCategory(key)}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-                <div className="config-row" style={{ marginTop: '0.75rem' }}>
-                  <span>Unité</span>
-                  <div className="unit-picker">
-                    {([['reps', 'Reps'], ['seconds', 'Secondes']] as [SetUnit, string][]).map(([u, label]) => (
-                      <button
-                        key={u}
-                        className={`unit-btn ${newExUnit === u ? 'active' : ''}`}
-                        onClick={() => { setNewExUnit(u); setUniteChoisie(true); }}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                {/* On dit pourquoi l'unité a bougé toute seule. Un réglage
-                    qui change sans explication se lit comme un bug, et on le
-                    remet à l'envers. */}
-                {!uniteChoisie && newExUnit === 'seconds' && (
-                  <p className="unit-devinee">
-                    Mis en secondes : cet exercice se tient, il ne se compte pas.
-                    Change-le si ce n'est pas le cas.
-                  </p>
-                )}
-                <div className="weighted-toggle" style={{ marginTop: '0.75rem' }} onClick={() => setNewExWeighted(!newExWeighted)}>
-                  <Weight size={16} />
-                  <span>Peut être lesté</span>
-                  <div className={`toggle ${newExWeighted ? 'active' : ''}`}>
-                    <div className="toggle-knob" />
-                  </div>
-                </div>
-              </div>
-              <div className="modal-actions">
-                <button className="secondary-btn" onClick={() => setShowAddExercise(false)}>
-                  Annuler
-                </button>
-                <button className="primary-btn" onClick={addCustomExercise} disabled={!newExName.trim() || addingExo}>
-                  {addingExo ? 'Ajout...' : 'Ajouter'}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
 
         {editingExo && (
           <div className="modal-overlay">
