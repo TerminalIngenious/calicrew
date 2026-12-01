@@ -307,6 +307,12 @@
   animation: bstTombe 0.9s cubic-bezier(0.4, 0, 0.3, 1) 0.1s forwards;
 }
 
+/* Le sachet déchiré sort aussi du chemin du doigt.
+   Il tombe et s'efface, mais `opacity: 0` ne le retire pas de la page : le
+   corps gardait sa place par-dessus le bouton « Continuer », qui recevait
+   les clics à sa place — le bouton paraissait mort. */
+.bst-ouvert { pointer-events: none; }
+
 @keyframes bstTombe {
   to { transform: translateY(26%) scale(0.9) rotate(3deg); opacity: 0; }
 }

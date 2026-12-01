@@ -40,16 +40,34 @@
 
 .av-carte.au-dos .av-pivot { transform: rotateY(180deg); }
 
+/*
+ * La face qu'on ne regarde pas est masquée à la main, en plus du
+ * `backface-visibility`.
+ *
+ * Le seul masque du moteur ne suffit pas ici : plusieurs éléments du recto
+ * portent un `filter` (l'emblème, la neige, le nœud), et un filtre place
+ * l'élément dans son propre calque, qui ne reçoit plus le masque de son
+ * parent. Résultat sur WebKit : le verso montrait le dos du cadeau *et* les
+ * stats du recto imprimées à l'envers par-dessus.
+ *
+ * Le basculement est retardé de la moitié du retournement, pour tomber au
+ * moment où la carte est de profil — à cet instant il n'y a rien à voir,
+ * donc rien à clignoter.
+ */
 .av-face {
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
+  transition: visibility 0s linear 0.325s;
 }
 
-.av-verso { transform: rotateY(180deg); }
+.av-verso { transform: rotateY(180deg); visibility: hidden; }
+.av-carte.au-dos .av-recto { visibility: hidden; }
+.av-carte.au-dos .av-verso { visibility: visible; }
 
 @media (prefers-reduced-motion: reduce) {
   .av-pivot { transition: none; }
+  .av-face { transition-delay: 0s; }
 }
 
 /* ── Le cadre ──
