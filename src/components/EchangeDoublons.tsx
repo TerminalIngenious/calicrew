@@ -28,7 +28,15 @@ export default function EchangeDoublons({ uid, progress, onClose }: Props) {
   const [choix, setChoix] = useState<Record<string, number>>({});
   const [confirme, setConfirme] = useState(false);
   const [envoi, setEnvoi] = useState(false);
-  const [erreur, setErreur] = useState(false);
+  /*
+   * Pourquoi l'échange a échoué, et pas seulement qu'il a échoué.
+   *
+   * Une transaction Firestore ne part jamais du cache : hors ligne ou sur un
+   * réseau qui hésite, elle réessaie puis renonce. L'ancien message disait
+   * « réessaie » sans dire quoi réparer, et un échange raté ressemblait
+   * exactement à un échange réussi dont le pass n'aurait pas bougé.
+   */
+  const [erreur, setErreur] = useState<'hors-ligne' | 'autre' | null>(null);
   const [gain, setGain] = useState<{ xp: number; cartes: number } | null>(null);
 
   const cartes = Object.values(choix).reduce((t, n) => t + n, 0);
@@ -54,7 +62,7 @@ export default function EchangeDoublons({ uid, progress, onClose }: Props) {
       return;
     }
     setEnvoi(true);
-    setErreur(false);
+    setErreur(null);
     const saison = getCurrentSeason();
     try {
       /* En transaction : l'échange lit la collection avant de la réduire, et
@@ -75,12 +83,19 @@ export default function EchangeDoublons({ uid, progress, onClose }: Props) {
         });
         return suite;
       });
+      /* Zéro carte rendue n'est pas une réussite : la transaction n'a rien
+         écrit. L'écran de fin annonçait alors « +0 CaliPass », qui se lit
+         comme un échange effectué pour rien. */
+      if (resultat.rendus === 0) {
+        setErreur('autre');
+        return;
+      }
       setGain({ xp: resultat.xpGagne, cartes: resultat.rendus });
       setChoix({});
       setConfirme(false);
     } catch (err) {
       console.error('Échange impossible :', err);
-      setErreur(true);
+      setErreur(navigator.onLine === false ? 'hors-ligne' : 'autre');
     } finally {
       setEnvoi(false);
     }
@@ -169,7 +184,9 @@ export default function EchangeDoublons({ uid, progress, onClose }: Props) {
                 et les cartes sont alors toujours là. */}
             {erreur && (
               <p className="echange-erreur">
-                L'échange n'a pas pu se faire. Tes cartes sont intactes, réessaie.
+                {erreur === 'hors-ligne'
+                  ? "Pas de réseau : l'échange n'a pas pu partir. Tes cartes sont intactes et ta sélection est gardée — reprends quand tu auras du réseau."
+                  : "L'échange n'a pas pu se faire. Tes cartes sont intactes et ta sélection est gardée, réessaie."}
               </p>
             )}
 
