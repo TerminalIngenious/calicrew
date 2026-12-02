@@ -368,6 +368,36 @@ export default function LiveSession() {
     setSession(updated);
   }
 
+  /**
+   * La charge d'un exercice, corrigée après coup.
+   *
+   * Elle ne se modifiait qu'avant la séance : une barre chargée à 60 au lieu
+   * de 50 ne se rattrapait qu'en refaisant la séance, et les kilos soulevés
+   * du mois restaient faux.
+   *
+   * La valeur posée ici vaut pour **toutes** les séries de l'exercice, et
+   * c'est pour ça que les charges propres aux séries sont retirées : une
+   * série ajustée pendant la séance porte la sienne, qui l'emporte sur celle
+   * de l'exercice — la correction n'aurait rien changé au total affiché.
+   */
+  function editPoids(exIdx: number, kg: number) {
+    if (!session) return;
+    const poids = Math.max(0, Math.round(kg * 2) / 2);
+    const updated = {
+      ...session,
+      exercises: session.exercises.map((ex, ei) => {
+        if (ei !== exIdx) return ex;
+        const sets = ex.sets.map((set) => {
+          const copie = { ...set };
+          delete copie.weight;
+          return copie;
+        });
+        return { ...ex, weighted: poids > 0, weight: poids, sets };
+      }),
+    };
+    setSession(updated);
+  }
+
   async function saveEdits() {
     if (!session || !id) return;
     await updateDoc(doc(db, 'sessions', id), { exercises: session.exercises });
@@ -747,9 +777,26 @@ export default function LiveSession() {
                   <div className="recap-exercise-header">
                     <div>
                       <h3>{ex.exerciseName}</h3>
-                      <span className="recap-exercise-sub">
-                        Objectif : {ex.targetReps} reps × {ex.sets.length} séries{ex.weighted && ex.weight ? ` • ${ex.weight} kg${ex.weightType === 'halteres' ? ' (haltères)' : ex.weightType === 'barre' ? ' (barre)' : ''}` : ''}
-                      </span>
+                      {editing ? (
+                        <label className="recap-poids">
+                          Charge
+                          <input
+                            type="number"
+                            className="recap-set-input"
+                            inputMode="decimal"
+                            step="0.5"
+                            min="0"
+                            value={ex.weighted ? ex.weight ?? 0 : 0}
+                            onChange={(e) => editPoids(exIdx, parseFloat(e.target.value) || 0)}
+                          />
+                          kg
+                          <em>toutes les séries</em>
+                        </label>
+                      ) : (
+                        <span className="recap-exercise-sub">
+                          Objectif : {ex.targetReps} reps × {ex.sets.length} séries{ex.weighted && ex.weight ? ` • ${ex.weight} kg${ex.weightType === 'halteres' ? ' (haltères)' : ex.weightType === 'barre' ? ' (barre)' : ''}` : ''}
+                        </span>
+                      )}
                     </div>
                     <span className={`recap-exercise-badge ${allDone ? 'done' : 'partial'}`}>
                       {allDone ? 'Complet' : `${exCompletedSets}/${ex.sets.length}`}

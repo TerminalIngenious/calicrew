@@ -2807,6 +2807,33 @@ body {
   margin: 0;
 }
 
+/* La charge d'un exercice, en mode correction. Encadrée, contrairement au
+   champ des séries : elle vit dans l'en-tête, où rien d'autre ne se saisit,
+   et sans cadre on ne voyait pas qu'elle se modifiait. */
+.recap-poids {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.3rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.recap-poids .recap-set-input {
+  width: 3.4rem;
+  text-align: right;
+  font-size: 0.95rem;
+}
+
+.recap-poids em {
+  font-style: normal;
+  font-size: 0.7rem;
+  opacity: 0.65;
+}
+
 .recap-exercise-total {
   font-size: 0.8rem;
   color: var(--text-muted);
