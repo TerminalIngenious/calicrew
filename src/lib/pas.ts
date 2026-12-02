@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { doc, onSnapshot, setDoc } from 'firebase/firestore';
+import { doc, onSnapshot } from 'firebase/firestore';
 import { db } from './firebase';
 import { useAuth } from '../contexts/AuthContext';
-import type { UserProgress } from '../types';
 import { dayKey } from './creatine';
-import { ENDURANCE_XP_MAX_JOUR, getCurrentSeason, needsSeasonReset, startNewSeason, accordeXp } from './passes';
+import { ENDURANCE_XP_MAX_JOUR } from './passes';
+import { ajouteCaliPass } from './calipass';
 
 /**
  * Les pas de la journée.
@@ -165,65 +165,36 @@ export function usePas() {
     async (valeur: number) => {
       if (!user) return;
       const pas = Math.max(0, Math.min(PAS_MAX, Math.round(valeur)));
-      const snap = await import('firebase/firestore').then(({ getDoc }) =>
-        getDoc(doc(db, 'userProgress', user.uid))
-      );
-      const data = snap.data() || {};
-
-      const { delta, endurance, pas: compteur } = recalcule(
-        pas,
-        aujourdhui,
-        data.enduranceXpDay,
-        data.pasXpDay
-      );
 
       /*
-       * La bascule de saison se fait d'ordinaire à l'ouverture du Pass.
+       * Tout se décide dans la transaction, sur la version du serveur.
        *
-       * Si elle n'a pas encore eu lieu, l'XP des pas s'ajouterait au total de
-       * la saison précédente et disparaîtrait à la première visite du Pass,
-       * sans que personne ne voie rien passer. On fait donc ici la même chose
-       * que l'enregistrement d'une séance.
+       * La fonction lisait le document avec `getDoc` puis réécrivait `passXp`
+       * depuis ce qu'elle avait lu. Deux façons de perdre de l'XP : hors
+       * ligne, `getDoc` rend la copie du cache, parfois vieille de plusieurs
+       * heures ; en ligne, tout ce qui a crédité le pass entre la lecture et
+       * l'écriture est écrasé. Un échange de doublons a disparu comme ça,
+       * cartes détruites et XP revenue en arrière.
        */
-      const saison = getCurrentSeason();
-      const bascule =
-        saison && needsSeasonReset(data as UserProgress, saison.id)
-          ? startNewSeason(data as UserProgress, saison.id)
-          : null;
-      const base = (bascule || data) as UserProgress;
+      await ajouteCaliPass(user.uid, (base) => {
+        const { delta, endurance, pas: compteur } = recalcule(
+          pas,
+          aujourdhui,
+          base.enduranceXpDay,
+          base.pasXpDay
+        );
 
-      /* Les coffres des paliers franchis passent par accordeXp : les pas
-         donnent de l'XP de pass comme une quête, ils doivent donner les
-         mêmes récompenses de palier. */
-      const { passXp, chestsToOpen } = accordeXp(base, delta, saison);
+        // On élague les vieilles entrées à l'écriture : sans ça la carte de
+        // progression grossirait indéfiniment, un champ par jour.
+        const suivants: Record<string, number> = { ...(base.pasJours || {}), [aujourdhui]: pas };
+        const gardes = Object.keys(suivants).sort().slice(-GARDE_JOURS);
+        const elague = Object.fromEntries(gardes.map((k) => [k, suivants[k]]));
 
-      /* La liste des coffres n'est réécrite que si elle change vraiment.
-         Entre la lecture et l'écriture, un coffre a pu être gagné ailleurs —
-         le renvoyer telle qu'on l'a lue l'effacerait. */
-      const coffresBouges =
-        !!bascule || chestsToOpen.length !== ((data.chestsToOpen as unknown[] | undefined)?.length || 0);
-
-      // On élague les vieilles entrées à l'écriture : sans ça la carte de
-      // progression grossirait indéfiniment, un champ par jour.
-      const suivants: Record<string, number> = { ...(data.pasJours || {}), [aujourdhui]: pas };
-      const gardes = Object.keys(suivants).sort().slice(-GARDE_JOURS);
-      const elague = Object.fromEntries(gardes.map((k) => [k, suivants[k]]));
-
-      await setDoc(
-        doc(db, 'userProgress', user.uid),
-        {
-          pasJours: elague,
-          pasXpDay: compteur,
-          enduranceXpDay: endurance,
-          passXp,
-          ...(coffresBouges ? { chestsToOpen } : {}),
-          /* Le champ de saison ne part que s'il y a bascule : un document de
-             progression né d'un `merge` n'en a pas forcément, et Firestore
-             refuse d'écrire `undefined`. */
-          ...(bascule ? { currentSeasonId: bascule.currentSeasonId } : {}),
-        },
-        { merge: true }
-      );
+        return {
+          xp: delta,
+          champs: { pasJours: elague, pasXpDay: compteur, enduranceXpDay: endurance },
+        };
+      });
     },
     [user, aujourdhui]
   );

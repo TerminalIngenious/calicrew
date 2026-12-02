@@ -4,7 +4,7 @@ import { useUserSessions } from '../contexts/SessionsContext';
 import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
 import { passeCache, docEnCache } from '../lib/lectureCache';
 import { db } from '../lib/firebase';
-import { getCurrentSeason, getSeasonTimeLeft, getLevelFromXp, accordeXp, getWeekStart, getDayStart, getDailyQuest, getPermanentQuests, generateQuestPool, questsParDefaut, SPORT_LABELS, needsSeasonReset, startNewSeason, getPreviousSeason, getArchiveQuest } from '../lib/passes';
+import { getCurrentSeason, getSeasonTimeLeft, getLevelFromXp, getWeekStart, getDayStart, getDailyQuest, getPermanentQuests, generateQuestPool, questsParDefaut, SPORT_LABELS, needsSeasonReset, startNewSeason, getPreviousSeason, getArchiveQuest } from '../lib/passes';
 import { getCardArt } from '../lib/cardsS2Art';
 import CardFront from '../components/cardArt/CardFront';
 import { getRarityLabel, RARITY_COLORS, rollCard, getCardsBySet, getCardDisplayName, getMissingCards, isSetComplete } from '../lib/cards';
@@ -12,6 +12,7 @@ import { questValue } from '../lib/quests';
 import { CARTE_INTERGALACTIQUE, tirageIntergalactique } from '../lib/intergalactique';
 import { previensIntergalactique } from '../lib/notify';
 import { kmDesPas } from '../lib/pas';
+import { ajouteCaliPass } from '../lib/calipass';
 import FaceIdButton from '../components/FaceIdButton';
 import AventButton from '../components/AventButton';
 import { primeAudio, playCardExplosion } from '../lib/sound';
@@ -255,20 +256,33 @@ export default function BattlePass() {
   const dailyDone = dailyValue >= dailyQuest.target;
   const dailyClaimed = (progress.questsClaimed[dailyQuest.id] || 0) >= dayStart;
 
+  /*
+   * La remise d'une quête passe par une transaction, et n'écrit que ses
+   * propres champs.
+   *
+   * Elle réécrivait le document entier depuis `progress`, la copie chargée à
+   * l'ouverture de la page. Tout ce qui avait touché la progression ailleurs
+   * depuis — un échange de doublons, une saisie de pas, un coffre ouvert sur
+   * un autre appareil — était ramené à son état d'avant, sans le moindre
+   * signe. Le CaliPass est un compteur : il s'incrémente sur la version du
+   * serveur, pas sur une copie d'écran.
+   */
   async function grantXp(questId: string, xp: number) {
     if (!user || !season) return;
-    const { passXp, chestsToOpen } = accordeXp(progress, xp, season);
+    const quand = Date.now();
+    const resultat = await ajouteCaliPass(user.uid, () => ({
+      xp,
+      champs: { [`questsClaimed.${questId}`]: quand },
+    }));
+    if (!resultat) return;
 
-    const updated: UserProgress = {
-      ...progress,
-      passXp,
-      questsClaimed: { ...progress.questsClaimed, [questId]: Date.now() },
-      chestsToOpen,
+    setProgress((p) => ({
+      ...p,
+      passXp: resultat.passXp,
+      questsClaimed: { ...p.questsClaimed, [questId]: quand },
+      chestsToOpen: resultat.chestsToOpen,
       currentSeasonId: season.id,
-    };
-
-    setProgress(updated);
-    await updateDoc(doc(db, 'userProgress', user.uid), { ...updated });
+    }));
   }
 
   /**
@@ -370,7 +384,14 @@ export default function BattlePass() {
       : { ...progress, chestsToOpen: newChests };
 
     try {
-      await updateDoc(doc(db, 'userProgress', user.uid), { ...updated });
+      /* Seulement les deux champs que l'ouverture change. Avec l'objet
+         entier, le coffre reposait au passage le CaliPass et la collection
+         tels qu'ils étaient au chargement de la page — et effaçait ce qui
+         avait été gagné ailleurs entre-temps. */
+      await updateDoc(doc(db, 'userProgress', user.uid), {
+        chestsToOpen: updated.chestsToOpen,
+        ownedCards: updated.ownedCards,
+      });
     } catch (err) {
       // L'écriture a échoué : le coffre reste au joueur, et on ne joue pas
       // une animation qui lui montrerait une carte qu'il n'a pas.
