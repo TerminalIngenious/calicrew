@@ -5,14 +5,20 @@ import {
   lisAbonnements, veutGroupe, lisNoms, statsDe, lisMois, classement,
   type Abonnement,
 } from '../_lib/groupe.js';
-import { DOUBLE, SEANCE_FINIE, auHasard } from '../_lib/messages.js';
+import { DOUBLE, auHasard } from '../_lib/messages.js';
 
 /**
  * Appelée à la fin d'une séance.
  *
- * Deux notifications en sortent : celle qui pique — « untel vient de te
- * doubler » — envoyée aux seuls joueurs qui viennent de perdre une place, et
- * celle qui informe le reste du groupe.
+ * Une seule notification en sort, celle qui pique : « untel vient de te
+ * doubler », envoyée aux seuls joueurs qui viennent de perdre une place.
+ *
+ * Il y en avait une seconde, qui annonçait au reste du groupe qu'untel avait
+ * fini sa séance. Elle est retirée : à dix-neuf, c'est une notification par
+ * jour et par personne qui ne demande rien et n'apprend rien — l'info est
+ * dans le classement, qui est à un doigt. Celle du doublage reste, parce
+ * qu'elle s'adresse à quelqu'un en particulier et qu'elle appelle une
+ * réponse.
  *
  * Le corps de la requête ne sert à rien : le serveur recalcule lui-même les
  * compteurs du joueur depuis ses séances. Ce qui arrive du téléphone ne
@@ -32,12 +38,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const stats = await statsDe(db, uid);
   const apres = stats.mois;
 
-  // Le jalon de la diffusion au groupe ne concerne pas le comptage : il ne
-  // doit pas être effacé par le recalcul.
-  await progressRef.set(
-    { moisCourant: { ...apres, dernierPing: avant.dernierPing || null } },
-    { merge: true }
-  );
+  await progressRef.set({ moisCourant: apres }, { merge: true });
 
   const abonnes = await lisAbonnements(db);
   const parUid = new Map<string, Abonnement>(abonnes.map((a) => [a.uid, a]));
@@ -49,7 +50,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   // Une seule notification par personne, même si on partage plusieurs groupes.
   const doubles = new Set<string>();
-  const temoins = new Set<string>();
   const places = new Map<string, number>();
 
   for (const g of groupes.docs) {
@@ -60,12 +60,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (m.reps >= avant.reps && m.reps < apres.reps) {
         doubles.add(m.uid);
         places.set(m.uid, i + 1);
-      } else {
-        temoins.add(m.uid);
       }
     });
   }
-  for (const u of doubles) temoins.delete(u);
 
   const envois: Promise<boolean>[] = [];
 
@@ -83,30 +80,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }));
   }
 
-  /*
-   * Le reste du groupe n'est prévenu qu'une fois par jour et par joueur.
-   * Sans ce frein, dix-neuf personnes qui s'entraînent deux fois par jour
-   * feraient une quarantaine de notifications quotidiennes à chacun, et tout
-   * le monde couperait au bout d'une semaine.
-   */
-  const aujourdhui = getDayKey();
-  const premiereDuJour = avant.dernierPing !== aujourdhui;
-  if (premiereDuJour && apres.reps > avant.reps) {
-    const corps = auHasard(SEANCE_FINIE)(moi, apres.reps - avant.reps);
-    for (const cible of temoins) {
-      const sub = parUid.get(cible);
-      if (!sub || !veutGroupe(sub)) continue;
-      /* Idem : cinq personnes qui s'entraînent le même jour, c'est cinq
-         notifications. Avec `tag: 'seance'` fixe, seule la première
-         sonnait et les quatre autres la remplaçaient sans un bruit — on
-         n'apprenait donc jamais que les autres s'étaient entraînés. */
-      envois.push(sendTo(sub, {
-        title: 'CaliCrew', body: corps, tag: `seance-${uid}-${aujourdhui}`, url: '/group',
-      }));
-    }
-    await progressRef.set({ moisCourant: { dernierPing: aujourdhui } }, { merge: true });
-  }
-
   const envoyes = (await Promise.all(envois)).filter(Boolean).length;
-  return res.status(200).json({ doubles: doubles.size, diffuse: premiereDuJour, envoyes });
+  return res.status(200).json({ doubles: doubles.size, envoyes });
 }

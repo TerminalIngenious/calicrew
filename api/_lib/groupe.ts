@@ -41,7 +41,13 @@ export interface MoisCourant {
   seances: number;
   /** Fin de la dernière séance, en epoch ms. */
   derniere: number;
-  /** Jour du dernier « untel a fini une séance » envoyé au groupe. */
+  /**
+   * Jour du dernier « untel a fini une séance » envoyé au groupe.
+   *
+   * Plus rien ne l'écrit : la diffusion au groupe a été retirée. Le champ
+   * reste déclaré parce qu'il traîne encore dans les documents existants, et
+   * qu'un type qui ment sur ce qu'on peut y lire ne sert personne.
+   */
   dernierPing?: string;
 }
 

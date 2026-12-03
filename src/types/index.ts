@@ -451,6 +451,7 @@ export interface UserProgress {
     reps: number;
     seances: number;
     derniere: number;
+    /** Vestige de la diffusion « untel a fini une séance », retirée. */
     dernierPing?: string | null;
   };
 }

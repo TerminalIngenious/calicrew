@@ -224,13 +224,6 @@ export const DOUBLE = [
   (nom: string) => `${nom} t'a dépassé. Il va falloir faire quelque chose.`,
 ];
 
-/** Un membre du groupe vient de finir sa séance. */
-export const SEANCE_FINIE = [
-  (nom: string, reps: number) => `${nom} vient de finir une séance. ${reps} reps.`,
-  (nom: string, reps: number) => `${reps} reps pour ${nom}. Et toi, t'as fait quoi ?`,
-  (nom: string, reps: number) => `${nom} a posé ${reps} reps. L'info est gratuite.`,
-];
-
 /** Quelqu'un a répondu à ton annonce d'échange. */
 export const ECHANGE_REPONSE = [
   (nom: string) => `${nom} a répondu à ton annonce. À toi de voir.`,

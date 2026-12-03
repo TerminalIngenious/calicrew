@@ -34,13 +34,18 @@ notification faite pour tomber n'importe quand ne perd rien à décaler d'une
 heure entre l'été et l'hiver. Il n'y a donc rien à faire dessus deux fois par
 an — seules la créatine et le défi du jour ont une heure à tenir.
 
-Et trois notifications en temps réel, déclenchées par l'app et non par l'heure :
+Et deux notifications en temps réel, déclenchées par l'app et non par l'heure :
 
 | Notification | Déclencheur | Destinataire |
 |---|---|---|
 | « untel vient de te doubler » | fin d'une séance | ceux qui perdent une place |
-| « untel a fini une séance » | fin d'une séance | le reste du groupe, 1×/jour/joueur |
 | « untel a répondu à ton annonce » | proposition d'échange | l'auteur de l'annonce |
+
+Il y en avait une troisième, « untel a fini une séance », diffusée au reste du
+groupe une fois par jour et par joueur. Elle est retirée : à dix-neuf, elle
+faisait une notification quotidienne à chacun qui ne demandait rien et
+n'apprenait rien, alors que le classement est à un doigt. Les deux qui restent
+s'adressent à quelqu'un en particulier et appellent une réponse.
 
 ## Les quatre familles
 
@@ -54,7 +59,7 @@ décisions pour quelque chose qui n'en mérite qu'une.
 |---|---|
 | `creatine` | le rappel de 20h |
 | `dailyChallenge` | le rappel de 17h |
-| `groupe` | le temps réel : doublage, séance d'un pote, réponse à une annonce |
+| `groupe` | le temps réel : doublage au classement, réponse à une annonce |
 | `ambiance` | la vanne du soir et le défi surprise |
 
 Les deux dernières sont arrivées après les deux premières. Un champ **absent**
