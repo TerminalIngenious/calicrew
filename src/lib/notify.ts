@@ -4,9 +4,13 @@ import { auth } from './firebase';
  * Les notifications déclenchées par un geste dans l'app.
  *
  * Elles partent du serveur, qui seul détient la clé VAPID privée, mais c'est
- * l'app qui sait quand : à la seconde où une séance se termine, où une
- * proposition d'échange est déposée. Un cron ne pourrait pas le savoir à la
- * minute près.
+ * l'app qui sait quand : à la seconde où une proposition d'échange est
+ * déposée, où la carte intergalactique tombe. Un cron ne pourrait pas le
+ * savoir à la minute près.
+ *
+ * La fin d'une séance en déclenchait une troisième — « untel vient de te
+ * doubler ». Elle est retirée avec l'annonce des séances : il ne reste plus
+ * rien à prévenir à ce moment-là.
  *
  * Trois règles ici :
  *
@@ -30,11 +34,6 @@ async function previens(route: string, corps?: Record<string, unknown>): Promise
   } catch {
     // Hors ligne, ou fonction indisponible : tant pis pour la notification.
   }
-}
-
-/** Une séance vient de se terminer. */
-export function previensSeance(): void {
-  void previens('session');
 }
 
 /** Quelqu'un vient de répondre à une annonce d'échange. */

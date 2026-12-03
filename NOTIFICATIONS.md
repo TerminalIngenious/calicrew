@@ -38,14 +38,16 @@ Et deux notifications en temps réel, déclenchées par l'app et non par l'heure
 
 | Notification | Déclencheur | Destinataire |
 |---|---|---|
-| « untel vient de te doubler » | fin d'une séance | ceux qui perdent une place |
 | « untel a répondu à ton annonce » | proposition d'échange | l'auteur de l'annonce |
+| « untel a trouvé l'intergalactique » | tirage de la carte | tout le groupe |
 
-Il y en avait une troisième, « untel a fini une séance », diffusée au reste du
-groupe une fois par jour et par joueur. Elle est retirée : à dix-neuf, elle
-faisait une notification quotidienne à chacun qui ne demandait rien et
-n'apprenait rien, alors que le classement est à un doigt. Les deux qui restent
-s'adressent à quelqu'un en particulier et appellent une réponse.
+**La fin d'une séance n'envoie plus rien.** Elle déclenchait deux
+notifications : « untel a fini une séance », diffusée au reste du groupe une
+fois par jour et par joueur, et « untel vient de te doubler », envoyée à ceux
+qui perdaient une place. La première faisait, à dix-neuf, une notification
+quotidienne à chacun qui ne demandait rien et n'apprenait rien ; la seconde
+est partie avec, et la route `api/notify/session` a été supprimée — une
+fonction Vercel de moins, sur un forfait qui en autorise douze.
 
 ## Les quatre familles
 
@@ -59,7 +61,7 @@ décisions pour quelque chose qui n'en mérite qu'une.
 |---|---|
 | `creatine` | le rappel de 20h |
 | `dailyChallenge` | le rappel de 17h |
-| `groupe` | le temps réel : doublage au classement, réponse à une annonce |
+| `groupe` | le temps réel : réponse à une annonce, carte intergalactique |
 | `ambiance` | la vanne du soir et le défi surprise |
 
 Les deux dernières sont arrivées après les deux premières. Un champ **absent**
@@ -69,17 +71,16 @@ groupe ceux qui avaient activé les rappels les premiers.
 
 ## Les compteurs du mois
 
-`userProgress.moisCourant` tient les reps, les séances et la date de la
-dernière séance du mois. **Ce n'est pas la source des classements** — ceux de
-l'app sont toujours recalculés depuis les séances. C'est une commodité pour
-les notifications : savoir qui vient d'être doublé demanderait sinon de relire
-les séances des dix-neuf membres à chaque fin de séance, là où dix-neuf petits
-documents suffisent.
+`userProgress.moisCourant` tenait les reps, les séances et la date de la
+dernière séance du mois. **Ce n'a jamais été la source des classements** —
+ceux de l'app sont toujours recalculés depuis les séances. C'était une
+commodité pour la notification de doublage : savoir qui vient d'être dépassé
+aurait sinon demandé de relire les séances des dix-neuf membres à chaque fin
+de séance, là où dix-neuf petits documents suffisaient.
 
-Ils sont réécrits à deux moments : à la fin d'une séance pour le joueur
-concerné, et pour tout le monde par le cron du soir, qui les recalcule depuis
-les séances. C'est ce second passage qui répare une séance enregistrée hors
-ligne.
+Cette notification n'existe plus, donc **plus rien ne lit ni n'écrit ces
+compteurs**. Le champ traîne encore dans les documents déjà enregistrés ; la
+vanne du soir, elle, recalcule tout depuis les séances au moment où elle part.
 
 `notifyState/leader` retient qui est en tête et depuis quand, pour la vanne
 « untel mène depuis N jours » : il n'existe aucun historique du classement.

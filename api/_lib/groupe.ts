@@ -33,7 +33,14 @@ export function veutGroupe(a: Abonnement): boolean {
   return a.groupe !== false;
 }
 
-/** Compteurs du mois tenus pour les notifications. Voir `rafraichisMois`. */
+/**
+ * Compteurs du mois d'un joueur, calculés par `statsDe`.
+ *
+ * Ils étaient aussi rangés dans `userProgress.moisCourant` pour éviter de
+ * relire les séances de tout le groupe à chaque fin de séance. Plus personne
+ * ne les lit depuis là : les deux notifications qui s'en servaient — le
+ * doublage au classement et l'annonce des séances — ont été retirées.
+ */
 export interface MoisCourant {
   /** YYYY-MM : des compteurs d'un autre mois doivent être lus comme zéro. */
   mois: string;
@@ -61,12 +68,6 @@ export function moisCourant(): string {
 }
 
 /** Les compteurs d'un joueur, ramenés à zéro s'ils datent d'un autre mois. */
-export function lisMois(data: Record<string, unknown> | undefined): MoisCourant {
-  const brut = data?.moisCourant as MoisCourant | undefined;
-  const mois = moisCourant();
-  if (!brut || brut.mois !== mois) return { mois, ...MOIS_VIDE };
-  return { ...brut, mois };
-}
 
 /**
  * Les répétitions d'une séance.
@@ -88,23 +89,6 @@ interface ExerciceLog {
   sets?: { completed?: boolean; reps?: number }[];
 }
 
-/**
- * Recalcule les compteurs d'un joueur depuis ses séances et les réécrit.
- *
- * Les compteurs sont une commodité : les classements affichés dans l'app sont
- * toujours recalculés à partir des séances, jamais d'ici. Mais recalculer le
- * classement complet du groupe à chaque fin de séance demanderait de relire
- * les séances des dix-neuf membres — là où dix-neuf petits documents
- * suffisent. On ne relit en entier que celui qui vient de s'entraîner, ce qui
- * répare au passage les compteurs d'une séance enregistrée hors ligne.
- *
- * La requête n'a volontairement pas de filtre sur la date : une égalité plus
- * un intervalle demanderaient un index composite, et le tri en mémoire coûte
- * moins cher à maintenir qu'un index de plus.
- */
-export async function rafraichisMois(db: Firestore, uid: string): Promise<MoisCourant> {
-  return (await statsDe(db, uid)).mois;
-}
 
 export interface Stats {
   mois: MoisCourant;
@@ -228,29 +212,6 @@ export async function lisNoms(db: Firestore): Promise<Map<string, string>> {
   return noms;
 }
 
-/** Les membres d'un groupe avec leurs compteurs, du plus actif au moins actif. */
-export async function classement(
-  db: Firestore,
-  memberIds: string[],
-  noms: Map<string, string>
-): Promise<Membre[]> {
-  if (memberIds.length === 0) return [];
-  const docs = await db.getAll(
-    ...memberIds.map((uid) => db.collection('userProgress').doc(uid))
-  );
-  return docs
-    .map((d) => {
-      const mois = lisMois(d.data());
-      return {
-        uid: d.id,
-        nom: noms.get(d.id) || 'Quelqu\'un',
-        reps: mois.reps,
-        seances: mois.seances,
-        derniere: mois.derniere,
-      };
-    })
-    .sort((a, b) => b.reps - a.reps);
-}
 
 /**
  * L'heure du jour pour une famille de notifications.

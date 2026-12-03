@@ -213,16 +213,8 @@ export const PATRON_DU_JOUR = [
 // Le temps réel
 // ──────────────────────────────────────────────────────────────────────────
 // Celles-ci partent à l'instant où ça se produit, donc un texte au hasard et
-// non un texte par jour : deux doublages dans la même soirée ne doivent pas
-// arriver avec la même phrase.
-
-/** Quelqu'un vient de te passer devant au classement. */
-export const DOUBLE = [
-  (nom: string, place: number) => `${nom} vient de te doubler. Tu es ${place}e.`,
-  (nom: string) => `${nom} est passé devant toi au classement. Comme ça, sans prévenir.`,
-  (nom: string, place: number) => `Tu viens de perdre une place. Merci ${nom}. Tu es ${place}e.`,
-  (nom: string) => `${nom} t'a dépassé. Il va falloir faire quelque chose.`,
-];
+// non un texte par jour : deux propositions dans la même soirée ne doivent
+// pas arriver avec la même phrase.
 
 /** Quelqu'un a répondu à ton annonce d'échange. */
 export const ECHANGE_REPONSE = [

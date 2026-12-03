@@ -44,17 +44,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const abonnes = (await lisAbonnements(db)).filter(veutAmbiance);
   if (abonnes.length === 0) return res.status(200).json({ targeted: 0, sent: 0 });
 
-  // On relit les séances de tout le monde une fois par jour et on réécrit les
-  // compteurs : c'est le seul endroit qui les remet d'aplomb si une fin de
-  // séance s'est passée hors ligne.
+  /* On relit les séances de tout le monde pour la vanne du soir.
+   *
+   * Le résultat était aussi recopié dans `userProgress.moisCourant`, pour que
+   * la fin d'une séance puisse établir le classement sans relire dix-neuf
+   * historiques. Cette notification n'existe plus, et plus rien ne lit ces
+   * compteurs : dix-neuf écritures par jour pour personne. */
   const uids = abonnes.map((a) => a.uid);
   const noms = await lisNoms(db);
   const stats = await Promise.all(uids.map((uid) => statsDe(db, uid)));
-  await Promise.all(
-    uids.map((uid, i) => db.collection('userProgress').doc(uid).set(
-      { moisCourant: stats[i].mois }, { merge: true }
-    ))
-  );
 
   const membres: Membre[] = uids
     .map((uid, i) => ({

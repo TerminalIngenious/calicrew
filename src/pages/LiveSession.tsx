@@ -13,7 +13,6 @@ import { amrapTitle, chargeLabel, circuitLabel, materializeAmrapSets, repsPerRou
 import { accordeXpProfil, xpSeance } from '../lib/niveaux';
 import type { GainSeance } from '../lib/niveaux';
 import { sessionReps, getUnit, unitLabel, setWeight } from '../lib/stats';
-import { previensSeance } from '../lib/notify';
 
 /** Pas d'incrément : 5 s pour un isométrique, 1 rep sinon. */
 import Loader from '../components/Loader';
@@ -511,10 +510,6 @@ export default function LiveSession() {
         console.error('XP de fin de séance impossible :', err);
       }
     }
-
-    // Après l'enregistrement, jamais avant : le serveur relit les séances
-    // pour savoir qui vient d'être doublé, et il lui faut celle-ci.
-    previensSeance();
 
     if (timerRef.current) clearInterval(timerRef.current);
     setFinished(true);
