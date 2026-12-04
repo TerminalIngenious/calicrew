@@ -26,7 +26,6 @@ const Profile = lazy(() => import('./pages/Profile'));
 const Programs = lazy(() => import('./pages/Programs'));
 const Decouvrir = lazy(() => import('./pages/Decouvrir'));
 const Bienvenue = lazy(() => import('./pages/Bienvenue'));
-const Autoriser = lazy(() => import('./pages/Autoriser'));
 const Badges = lazy(() => import('./pages/Badges'));
 const Niveaux = lazy(() => import('./pages/Niveaux'));
 const FaceId = lazy(() => import('./pages/FaceId'));
@@ -211,18 +210,17 @@ function AppContent() {
   const season = getSeasonalTheme();
 
   /*
-   * Les écrans qui passent par-dessus tout se taisent sur la page
-   * d'autorisation.
+   * Les écrans qui passent par-dessus tout se taisent sur le détour de
+   * connexion d'un connecteur.
    *
-   * Elle n'appartient pas à l'app : on y arrive depuis une autre, pour
-   * répondre à une question et repartir. Une intro de saison ou une file de
-   * badges à taper un par un y cachait la carte de consentement, et de
-   * l'extérieur ça ressemblait à une page noire et cassée. Les badges ne
-   * sont pas perdus pour autant — ils attendent la prochaine ouverture de
-   * l'app, puisque c'est exactement ce qu'ils font déjà.
+   * On n'est pas dans l'app : on y arrive depuis une autre, pour répondre à
+   * une question et repartir. Une intro de saison ou une file de badges à
+   * taper un par un cachait la page, et de l'extérieur ça ressemblait à une
+   * app cassée. Les badges ne sont pas perdus — ils attendent la prochaine
+   * ouverture de l'app, ce qu'ils savent déjà faire.
    */
-  const { pathname } = useLocation();
-  const enPasse = pathname.startsWith('/autoriser');
+  const { pathname, search } = useLocation();
+  const enPasse = pathname === '/login' && search.includes('%2Fapi%2Foauth');
 
   useEffect(() => {
     const root = document.documentElement;
@@ -256,10 +254,6 @@ function AppContent() {
                 compte dans le même écran qu'on se reconnecte, et celle-ci
                 commence par trois écrans de présentation. */}
             <Route path="/bienvenue" element={<Bienvenue />} />
-            {/* L'écran d'autorisation d'un connecteur MCP. Hors
-                ProtectedRoute : il gère lui-même le détour par la connexion,
-                pour revenir sur la demande en cours plutôt que sur l'accueil. */}
-            <Route path="/autoriser" element={<Autoriser />} />
             {/* La vitrine est publique, et surtout servie par le même domaine que
                 l'app : c'est ce qui permet à son bouton d'installer réellement
                 CaliCrew. Depuis un autre domaine, le navigateur refuserait. */}

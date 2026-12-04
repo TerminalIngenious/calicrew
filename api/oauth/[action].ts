@@ -6,6 +6,7 @@ import {
   creeCode, creeDemande, emetJetons, lisClient, lisDemande,
   prendCode, rafraichis, verifiePkce,
 } from '../_lib/mcp/jetons.js';
+import { pageAutorisation } from '../_lib/mcp/page.js';
 
 /**
  * Le serveur d'autorisation du connecteur MCP.
@@ -144,7 +145,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       scope: q.scope,
       resource: q.resource,
     });
-    return res.redirect(302, `${base}/autoriser?demande=${demande}`);
+    /* Vers la page servie par le serveur, et non vers une route de l'app :
+       on arrive ici depuis une autre application, sur un appareil dont on ne
+       sait rien. Une page de l'app dépend du fichier que le navigateur a en
+       cache ; celle-ci arrive toujours du réseau. */
+    return res.redirect(302, `${base}/api/oauth/page?demande=${encodeURIComponent(demande)}`);
+  }
+
+  /** L'écran que le membre voit, avec sa question et ses deux boutons. */
+  if (action === 'page') {
+    const demande = String(req.query.demande || '');
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    // Jamais de cache : la page porte l'identifiant d'une demande unique.
+    res.setHeader('Cache-Control', 'no-store, private');
+    return res.status(200).send(pageAutorisation(demande));
   }
 
   /*

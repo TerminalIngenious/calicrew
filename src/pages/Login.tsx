@@ -26,6 +26,18 @@ export default function Login() {
 
   // La vitrine renvoie ici pour « ouvrir l'app » : sans cette garde, un
   // membre déjà connecté retomberait sur le formulaire de connexion.
+  /* Une suite qui pointe vers le serveur — l'écran d'autorisation d'un
+     connecteur — n'est pas une route de l'app : la suivre en navigation
+     interne chercherait une page qui n'existe pas côté client. */
+  function vaVers(ou: string) {
+    if (ou.startsWith('/api/')) window.location.href = ou;
+    else navigate(ou);
+  }
+
+  if (user && suite.startsWith('/api/')) {
+    window.location.replace(suite);
+    return null;
+  }
   if (user) return <Navigate to={suite} replace />;
 
   async function handleSubmit(e: React.FormEvent) {
@@ -34,7 +46,7 @@ export default function Login() {
     setLoading(true);
     try {
       await signIn(email, password);
-      navigate(suite);
+      vaVers(suite);
     } catch (err: unknown) {
       setError(messageErreurAuth(err));
     } finally {
@@ -49,7 +61,8 @@ export default function Login() {
       const aFinir = await signInGoogle();
       // Un compte Google inconnu n'a ni pseudo ni date de naissance : on le
       // renvoie finir son inscription plutôt que de le lâcher dans l'app.
-      navigate(aFinir ? '/bienvenue' : suite);
+      if (aFinir) navigate('/bienvenue');
+      else vaVers(suite);
     } catch (err: unknown) {
       setError(messageErreurAuth(err));
       setLoading(false);
