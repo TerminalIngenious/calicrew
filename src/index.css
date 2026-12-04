@@ -13265,3 +13265,93 @@ body {
   letter-spacing: 0.16em;
   color: var(--text-muted);
 }
+
+/* ── Écran d'autorisation d'un connecteur MCP ── */
+
+/* Au-dessus du décor saisonnier, fixe et posé à z-index 0. */
+.autz {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(1rem, env(safe-area-inset-left, 0px));
+}
+
+.autz-carte {
+  width: 100%;
+  max-width: 420px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  padding: 1.5rem;
+}
+
+.autz-icone {
+  width: 56px;
+  height: 56px;
+  border-radius: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+  margin-bottom: 1rem;
+}
+
+.autz-titre {
+  margin: 0 0 0.5rem;
+  font-size: 1.4rem;
+  letter-spacing: -0.01em;
+}
+
+.autz-texte {
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.5;
+  font-size: 0.92rem;
+}
+
+.autz-droits {
+  list-style: none;
+  margin: 1.1rem 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.autz-droits li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+.autz-droits svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.autz-note {
+  margin: 0 0 1.1rem;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.autz-erreur {
+  margin: 0 0 0.8rem;
+  color: #ff453a;
+  font-size: 0.85rem;
+}
+
+.autz-actions {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.autz-actions button { flex: 1; }

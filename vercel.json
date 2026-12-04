@@ -1,37 +1,113 @@
 {
   "crons": [
-    { "path": "/api/cron?job=daily-challenge", "schedule": "0 15 * * *" },
-    { "path": "/api/cron?job=creatine", "schedule": "0 18 * * *" },
-    { "path": "/api/cron?job=hasard&h=6", "schedule": "0 6 * * *" },
-    { "path": "/api/cron?job=hasard&h=7", "schedule": "0 7 * * *" },
-    { "path": "/api/cron?job=hasard&h=12", "schedule": "0 12 * * *" },
-    { "path": "/api/cron?job=hasard&h=13", "schedule": "0 13 * * *" },
-    { "path": "/api/cron?job=hasard&h=16", "schedule": "0 16 * * *" },
-    { "path": "/api/cron?job=hasard&h=17", "schedule": "0 17 * * *" },
-    { "path": "/api/cron?job=ambiance&h=18", "schedule": "0 18 * * *" },
-    { "path": "/api/cron?job=ambiance&h=19", "schedule": "0 19 * * *" },
-    { "path": "/api/cron?job=ambiance&h=20", "schedule": "0 20 * * *" },
-    { "path": "/api/cron?job=faceid", "schedule": "0 9 * * *" },
-    { "path": "/api/cron?job=pas&h=19", "schedule": "0 19 * * *" },
-    { "path": "/api/cron?job=pas&h=20", "schedule": "0 20 * * *" },
-    { "path": "/api/cron?job=pas&h=21", "schedule": "0 21 * * *" },
-    { "path": "/api/cron?job=pas&h=22", "schedule": "0 22 * * *" },
-    { "path": "/api/cron?job=recap", "schedule": "0 8 1 * *" }
+    {
+      "path": "/api/cron?job=daily-challenge",
+      "schedule": "0 15 * * *"
+    },
+    {
+      "path": "/api/cron?job=creatine",
+      "schedule": "0 18 * * *"
+    },
+    {
+      "path": "/api/cron?job=hasard&h=6",
+      "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/cron?job=hasard&h=7",
+      "schedule": "0 7 * * *"
+    },
+    {
+      "path": "/api/cron?job=hasard&h=12",
+      "schedule": "0 12 * * *"
+    },
+    {
+      "path": "/api/cron?job=hasard&h=13",
+      "schedule": "0 13 * * *"
+    },
+    {
+      "path": "/api/cron?job=hasard&h=16",
+      "schedule": "0 16 * * *"
+    },
+    {
+      "path": "/api/cron?job=hasard&h=17",
+      "schedule": "0 17 * * *"
+    },
+    {
+      "path": "/api/cron?job=ambiance&h=18",
+      "schedule": "0 18 * * *"
+    },
+    {
+      "path": "/api/cron?job=ambiance&h=19",
+      "schedule": "0 19 * * *"
+    },
+    {
+      "path": "/api/cron?job=ambiance&h=20",
+      "schedule": "0 20 * * *"
+    },
+    {
+      "path": "/api/cron?job=faceid",
+      "schedule": "0 9 * * *"
+    },
+    {
+      "path": "/api/cron?job=pas&h=19",
+      "schedule": "0 19 * * *"
+    },
+    {
+      "path": "/api/cron?job=pas&h=20",
+      "schedule": "0 20 * * *"
+    },
+    {
+      "path": "/api/cron?job=pas&h=21",
+      "schedule": "0 21 * * *"
+    },
+    {
+      "path": "/api/cron?job=pas&h=22",
+      "schedule": "0 22 * * *"
+    },
+    {
+      "path": "/api/cron?job=recap",
+      "schedule": "0 8 1 * *"
+    }
   ],
   "rewrites": [
-    { "source": "/((?!api/).*)", "destination": "/" }
+    {
+      "source": "/.well-known/oauth-authorization-server",
+      "destination": "/api/oauth/as-metadata"
+    },
+    {
+      "source": "/.well-known/oauth-authorization-server/(.*)",
+      "destination": "/api/oauth/as-metadata"
+    },
+    {
+      "source": "/.well-known/oauth-protected-resource",
+      "destination": "/api/oauth/rs-metadata"
+    },
+    {
+      "source": "/.well-known/oauth-protected-resource/(.*)",
+      "destination": "/api/oauth/rs-metadata"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/"
+    }
   ],
   "headers": [
     {
       "source": "/sw.js",
       "headers": [
-        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
       ]
     },
     {
       "source": "/index.html",
       "headers": [
-        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
       ]
     }
   ]

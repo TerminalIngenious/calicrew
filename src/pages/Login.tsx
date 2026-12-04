@@ -1,7 +1,7 @@
 import { estInstallee } from '../lib/install';
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { useNavigate, Link, Navigate } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link, Navigate } from 'react-router-dom';
 import { Dumbbell } from 'lucide-react';
 import { isConfigured } from '../lib/firebase';
 import LogoGoogle from '../components/LogoGoogle';
@@ -10,6 +10,14 @@ import { messageErreurAuth } from '../lib/erreursAuth';
 export default function Login() {
   const { signIn, signInGoogle, user, resetPassword } = useAuth();
   const navigate = useNavigate();
+  /* Où aller une fois connecté. L'écran d'autorisation d'un connecteur MCP
+     renvoie ici quand personne n'est connecté : sans cette suite, le membre
+     repartirait sur l'accueil et la demande en cours serait perdue. Une
+     adresse interne seulement — une adresse complète ferait de la page de
+     connexion un tremplin vers n'importe quel site. */
+  const [params] = useSearchParams();
+  const brute = params.get('suite') || '';
+  const suite = brute.startsWith('/') && !brute.startsWith('//') ? brute : '/';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -18,7 +26,7 @@ export default function Login() {
 
   // La vitrine renvoie ici pour « ouvrir l'app » : sans cette garde, un
   // membre déjà connecté retomberait sur le formulaire de connexion.
-  if (user) return <Navigate to="/" replace />;
+  if (user) return <Navigate to={suite} replace />;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -26,7 +34,7 @@ export default function Login() {
     setLoading(true);
     try {
       await signIn(email, password);
-      navigate('/');
+      navigate(suite);
     } catch (err: unknown) {
       setError(messageErreurAuth(err));
     } finally {
@@ -41,7 +49,7 @@ export default function Login() {
       const aFinir = await signInGoogle();
       // Un compte Google inconnu n'a ni pseudo ni date de naissance : on le
       // renvoie finir son inscription plutôt que de le lâcher dans l'app.
-      navigate(aFinir ? '/bienvenue' : '/');
+      navigate(aFinir ? '/bienvenue' : suite);
     } catch (err: unknown) {
       setError(messageErreurAuth(err));
       setLoading(false);

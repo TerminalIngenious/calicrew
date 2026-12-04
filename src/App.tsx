@@ -26,6 +26,7 @@ const Profile = lazy(() => import('./pages/Profile'));
 const Programs = lazy(() => import('./pages/Programs'));
 const Decouvrir = lazy(() => import('./pages/Decouvrir'));
 const Bienvenue = lazy(() => import('./pages/Bienvenue'));
+const Autoriser = lazy(() => import('./pages/Autoriser'));
 const Badges = lazy(() => import('./pages/Badges'));
 const Niveaux = lazy(() => import('./pages/Niveaux'));
 const FaceId = lazy(() => import('./pages/FaceId'));
@@ -182,6 +183,10 @@ function AppContent() {
                 compte dans le même écran qu'on se reconnecte, et celle-ci
                 commence par trois écrans de présentation. */}
             <Route path="/bienvenue" element={<Bienvenue />} />
+            {/* L'écran d'autorisation d'un connecteur MCP. Hors
+                ProtectedRoute : il gère lui-même le détour par la connexion,
+                pour revenir sur la demande en cours plutôt que sur l'accueil. */}
+            <Route path="/autoriser" element={<Autoriser />} />
             {/* La vitrine est publique, et surtout servie par le même domaine que
                 l'app : c'est ce qui permet à son bouton d'installer réellement
                 CaliCrew. Depuis un autre domaine, le navigateur refuserait. */}
