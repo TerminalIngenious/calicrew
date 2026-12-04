@@ -6164,6 +6164,22 @@ body {
   gap: 0.5rem;
 }
 
+/* Un titre par collection dans le sélecteur d'avatar : les cartes de saison
+   et celles des events arrivent dans la même feuille, et mélangées sans
+   séparation on ne retrouvait plus la sienne. */
+.avatar-picker-lot {
+  margin-top: 1rem;
+}
+
+.avatar-picker-lot-titre {
+  margin: 0 0 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
 .avatar-picker-item {
   aspect-ratio: 2 / 3;
   border-radius: 0.5rem;

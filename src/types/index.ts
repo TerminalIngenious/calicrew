@@ -439,8 +439,9 @@ export interface UserProgress {
   pasXpDay?: { date: string; xp: number };
   /**
    * Event FaceID. Volontairement à part de `ownedCards` : ces cartes ne font
-   * partie d'aucune saison, ne comptent dans aucune collection et ne doivent
-   * pas pouvoir servir d'avatar. Voir lib/faceid.ts.
+   * partie d'aucune saison et ne comptent dans aucune collection. Elles
+   * peuvent en revanche servir d'avatar — voir lib/avatars.ts, qui réunit les
+   * trois catalogues. Voir lib/faceid.ts.
    */
   faceid?: FaceIdProgress;
   /** Voir lib/avent.ts — l'event de décembre, stocké tel quel. */

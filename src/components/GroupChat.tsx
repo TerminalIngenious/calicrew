@@ -10,18 +10,15 @@ import {
   doc,
 } from 'firebase/firestore';
 import { db } from '../lib/firebase';
-import { getCardsBySet } from '../lib/cards';
-import { getCurrentSeason } from '../lib/passes';
+import { avatarParId } from '../lib/avatars';
 import type { ChatMessage, UserProgress } from '../types';
 import { Send } from 'lucide-react';
 
-const season = getCurrentSeason();
-const cardMap = new Map(
-  (season ? getCardsBySet(season.id) : []).map((c) => [c.id, c])
-);
-
 function ChatAvatar({ displayName, avatarCardId }: { displayName: string; avatarCardId?: string }) {
-  const card = avatarCardId ? cardMap.get(avatarCardId) : undefined;
+  // Le catalogue complet : saisons passées et events compris. Le chat ne
+  // lisait que la saison en cours, donc la moitié des avatars retombaient sur
+  // l'initiale du pseudo.
+  const card = avatarParId(avatarCardId);
   if (card?.image) {
     return (
       <div className="chat-avatar has-image">

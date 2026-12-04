@@ -19,7 +19,8 @@ import {
 import type { DocumentReference, DocumentSnapshot, Query, QuerySnapshot } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { passeCache } from '../lib/lectureCache';
-import { getCardsBySet, getCardById, getCardDisplayName, getAllCurrentCards, RARITY_COLORS } from '../lib/cards';
+import { getCardById, getCardDisplayName, getAllCurrentCards, RARITY_COLORS } from '../lib/cards';
+import { avatarParId } from '../lib/avatars';
 import { getCurrentSeason } from '../lib/passes';
 import { totalReps as sumReps, totalTonnage } from '../lib/stats';
 import { pasDuMoisTotal } from '../lib/pas';
@@ -63,12 +64,11 @@ function getLastMonthKey(): string {
 const RANK_CHEST: (CardRarity | undefined)[] = ['epique', 'epique', 'epique'];
 
 const season = getCurrentSeason();
-const cardMap = new Map(
-  (season ? getCardsBySet(season.id) : []).map((c) => [c.id, c])
-);
 
 function MemberAvatar({ entry }: { entry: LeaderboardEntry }) {
-  const card = entry.avatarCardId ? cardMap.get(entry.avatarCardId) : undefined;
+  // Le catalogue complet, et non la seule saison en cours : un avatar pris
+  // dans une saison passée ou dans un event doit s'afficher ici aussi.
+  const card = avatarParId(entry.avatarCardId);
   if (card?.image) {
     return (
       <div className="leaderboard-avatar has-image">

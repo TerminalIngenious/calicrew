@@ -4,13 +4,15 @@ import { useUserSessions } from '../contexts/SessionsContext';
 import { doc, getDoc, getDocs, collection, query, where, limit, updateDoc, addDoc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { passeCache, docsEnCache } from '../lib/lectureCache';
-import { getCardsBySet, RARITY_ORDER, getCardDisplayName, getCardById } from '../lib/cards';
+import { getCardsBySet, RARITY_ORDER } from '../lib/cards';
+import { avatarParId, avatarsPossedes } from '../lib/avatars';
+import type { AvatarCarte } from '../lib/avatars';
 import { SEASONS, lastStartedSeasonIndex } from '../lib/passes';
 import { useUserProgress } from '../lib/useUserProgress';
 import { Layers } from 'lucide-react';
 import { niveauDepuisXp } from '../lib/niveaux';
 import { totalReps as sumReps } from '../lib/stats';
-import type { Session, Card, Program } from '../types';
+import type { Session, Program } from '../types';
 import { sortBadges } from '../lib/badges';
 import { bestAmrapsByCircuit } from '../lib/amrap';
 import BadgeSlab from '../components/BadgeSlab';
@@ -240,16 +242,20 @@ export default function Profile() {
     });
   }
 
-  // Toutes les cartes possédées, toutes saisons confondues : sert à l'avatar.
+  // Les cartes de saison possédées, toutes saisons confondues : le compte
+  // annoncé sur la ligne « Mes cartes ».
   const uniqueCards = seasonShelves.flatMap((sh) => sh.owned);
 
-  // L'avatar se cherche dans toutes les saisons, pas seulement celle en cours :
-  // sinon il disparaîtrait de lui-même au changement de saison.
-  const avatarCard = avatarCardId ? getCardById(avatarCardId) : undefined;
+  /* Les avatars possibles, saisons et events confondus : n'importe quelle
+     carte gagnée peut servir d'avatar, et le choix se cherche dans toutes les
+     collections — sinon un avatar disparaîtrait de lui-même au changement de
+     saison, ou à la fin d'un event. */
+  const lotsAvatars = avatarsPossedes(progress || undefined);
+  const avatarCard = avatarParId(avatarCardId);
 
-  async function selectAvatar(card: Card | null) {
+  async function selectAvatar(carte: AvatarCarte | null) {
     if (!targetUid) return;
-    const newId = card?.id || null;
+    const newId = carte?.id || null;
     await updateDoc(doc(db, 'userProgress', targetUid), { avatarCardId: newId });
     setShowAvatarPicker(false);
   }
@@ -277,7 +283,7 @@ export default function Profile() {
               onClick={isOwnProfile ? () => setShowAvatarPicker(true) : undefined}
             >
               {avatarCard?.image ? (
-                <img src={avatarCard.image} alt={getCardDisplayName(avatarCard)} className="profile-avatar-img" />
+                <img src={avatarCard.image} alt={avatarCard.nom} className="profile-avatar-img" />
               ) : (
                 (displayName || '?')[0].toUpperCase()
               )}
@@ -363,36 +369,43 @@ export default function Profile() {
                 <X size={20} />
               </button>
             </div>
-            {uniqueCards.length === 0 ? (
+            {lotsAvatars.length === 0 ? (
               <p className="empty">Débloque des cartes pour les utiliser comme avatar !</p>
             ) : (
-              <div className="avatar-picker-grid">
-                <div
-                  className={`avatar-picker-item ${!avatarCardId ? 'selected' : ''}`}
-                  onClick={() => selectAvatar(null)}
-                >
-                  <div className="avatar-picker-default">
-                    {(displayName || '?')[0].toUpperCase()}
+              <>
+                {/* L'initiale reste en premier et hors des lots : c'est le
+                    retour en arrière, pas une collection. */}
+                <div className="avatar-picker-grid">
+                  <div
+                    className={`avatar-picker-item ${!avatarCardId ? 'selected' : ''}`}
+                    onClick={() => selectAvatar(null)}
+                  >
+                    <div className="avatar-picker-default">
+                      {(displayName || '?')[0].toUpperCase()}
+                    </div>
                   </div>
                 </div>
-                {RARITY_ORDER.flatMap((rarity) =>
-                  uniqueCards
-                    .filter((c) => c.rarity === rarity)
-                    .map((card) => (
-                      <div
-                        key={card.id}
-                        className={`avatar-picker-item ${avatarCardId === card.id ? 'selected' : ''}`}
-                        onClick={() => selectAvatar(card)}
-                      >
-                        {card.image ? (
-                          <img src={card.image} alt={getCardDisplayName(card)} loading="lazy" />
-                        ) : (
-                          <span className="avatar-picker-emoji">{card.emoji}</span>
-                        )}
-                      </div>
-                    ))
-                )}
-              </div>
+                {lotsAvatars.map((lot) => (
+                  <div key={lot.titre} className="avatar-picker-lot">
+                    <h4 className="avatar-picker-lot-titre">{lot.titre}</h4>
+                    <div className="avatar-picker-grid">
+                      {lot.cartes.map((carte) => (
+                        <div
+                          key={carte.id}
+                          className={`avatar-picker-item ${avatarCardId === carte.id ? 'selected' : ''}`}
+                          onClick={() => selectAvatar(carte)}
+                        >
+                          {carte.image ? (
+                            <img src={carte.image} alt={carte.nom} loading="lazy" />
+                          ) : (
+                            <span className="avatar-picker-emoji">{carte.emoji}</span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </>
             )}
           </div>
         </div>
