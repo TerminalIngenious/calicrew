@@ -1,0 +1,238 @@
+/*
+ * L'inscription guidée.
+ *
+ * Pleine page et non une carte posée au milieu : sur un téléphone, c'est le
+ * premier écran de l'app, et une carte flottante au milieu du vide aurait
+ * ressemblé à un formulaire administratif de plus.
+ */
+
+/* Au-dessus du décor saisonnier, qui est fixe et posé à z-index 0 : sans
+   ça, la forêt de Noël passait par-dessus le bouton « Passer ». */
+.bv {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem max(1rem, env(safe-area-inset-left, 0px))
+           calc(1rem + env(safe-area-inset-bottom, 0px));
+  padding-top: calc(1rem + env(safe-area-inset-top, 0px));
+  background: var(--bg);
+  color: var(--text);
+}
+
+.bv-tete {
+  display: grid;
+  grid-template-columns: 2rem 1fr 2rem;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.bv-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.bv-retour {
+  background: none;
+  border: none;
+  color: var(--text);
+  padding: 0;
+  cursor: pointer;
+}
+
+.bv-retour-vide { width: 2rem; }
+
+.bv-ecran {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 420px;
+  width: 100%;
+  margin: 0 auto;
+  animation: bv-entre 0.35s ease both;
+}
+
+/* Le formulaire part du haut : au clavier ouvert, un bloc centré remonte et
+   coupe le premier champ. */
+.bv-ecran-form {
+  justify-content: flex-start;
+  padding-top: 0.5rem;
+}
+
+@keyframes bv-entre {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+.bv-icone {
+  width: 64px;
+  height: 64px;
+  border-radius: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+  margin-bottom: 1.5rem;
+}
+
+.bv-titre {
+  font-size: 2rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.75rem;
+  text-wrap: balance;
+}
+
+.bv-texte {
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.bv-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin-top: 1.5rem;
+}
+
+.bv-champ {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.bv-champ span {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.bv-champ input {
+  width: 100%;
+  padding: 0.8rem 0.9rem;
+  border-radius: 0.7rem;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text);
+  font-size: 1rem;
+  font-family: inherit;
+}
+
+.bv-champ input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.bv-erreur {
+  margin: 0;
+  color: #ff453a;
+  font-size: 0.85rem;
+}
+
+.bv-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border-radius: 0.8rem;
+  border: 1px solid transparent;
+  font-size: 1rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.bv-btn:disabled { opacity: 0.6; cursor: default; }
+
+.bv-btn-primaire {
+  background: var(--accent);
+  color: #000;
+}
+
+/* Le bouton Google reste blanc sur fond sombre : c'est à quoi on le
+   reconnaît, et la charte de Google l'impose. */
+.bv-btn-google {
+  background: #fff;
+  color: #1f1f1f;
+  border-color: #dadce0;
+}
+
+.bv-ou {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.1rem 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.bv-ou::before,
+.bv-ou::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.bv-pied {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 420px;
+  width: 100%;
+  margin: 0 auto;
+  padding-top: 2rem;
+}
+
+.bv-points {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.bv-point {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--border);
+  transition: background 0.2s, width 0.2s;
+}
+
+.bv-point.actif {
+  width: 18px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+.bv-passer,
+.bv-deja {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.85rem;
+  text-align: center;
+  cursor: pointer;
+}
+
+.bv-deja {
+  margin: 1.25rem auto 0;
+  cursor: default;
+}
+
+.bv-deja a {
+  color: var(--accent);
+  font-weight: 600;
+}

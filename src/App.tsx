@@ -25,6 +25,7 @@ const SeasonCards = lazy(() => import('./pages/SeasonCards'));
 const Profile = lazy(() => import('./pages/Profile'));
 const Programs = lazy(() => import('./pages/Programs'));
 const Decouvrir = lazy(() => import('./pages/Decouvrir'));
+const Bienvenue = lazy(() => import('./pages/Bienvenue'));
 const Badges = lazy(() => import('./pages/Badges'));
 const Niveaux = lazy(() => import('./pages/Niveaux'));
 const FaceId = lazy(() => import('./pages/FaceId'));
@@ -177,6 +178,10 @@ function AppContent() {
         <Suspense fallback={<div className="page loading"><Loader /></div>}>
           <Routes>
             <Route path="/login" element={<Login />} />
+            {/* L'inscription guidée. Séparée de /login : on ne crée pas un
+                compte dans le même écran qu'on se reconnecte, et celle-ci
+                commence par trois écrans de présentation. */}
+            <Route path="/bienvenue" element={<Bienvenue />} />
             {/* La vitrine est publique, et surtout servie par le même domaine que
                 l'app : c'est ce qui permet à son bouton d'installer réellement
                 CaliCrew. Depuis un autre domaine, le navigateur refuserait. */}

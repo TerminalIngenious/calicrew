@@ -120,6 +120,14 @@ export interface UserProfile {
   displayName: string;
   email: string;
   createdAt: number;
+  /**
+   * Date de naissance, au format YYYY-MM-DD.
+   *
+   * La date et non l'âge : un âge rangé en base devient faux au premier
+   * anniversaire, et plus personne ne saurait quand il a été saisi. Absente
+   * pour tous les comptes créés avant l'arrivée de l'inscription guidée.
+   */
+  naissance?: string;
 }
 
 export interface Group {

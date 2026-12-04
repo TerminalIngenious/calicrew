@@ -241,11 +241,15 @@ export default function Decouvrir() {
               Installer sur {NOM_PLATEFORME[PLATEFORME]}
             </button>
           )}
+          {/* Vers l'inscription guidée et non vers le formulaire de
+              connexion : un visiteur qui descend jusqu'ici n'a pas encore de
+              compte. Ceux qui en ont un passent par « Ouvrir l'app », en
+              haut. */}
           <Link
             className={`lp-btn ${!installee && invitePrete ? 'lp-btn-fantome' : 'lp-btn-primaire'}`}
-            to="/login"
+            to={installee ? '/login' : '/bienvenue'}
           >
-            {installee ? 'Ouvrir CaliCrew' : invitePrete ? 'Essayer dans le navigateur' : 'Ouvrir CaliCrew'}
+            {installee ? 'Ouvrir CaliCrew' : 'Créer mon compte'}
           </Link>
         </div>
 

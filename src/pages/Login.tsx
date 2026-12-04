@@ -4,14 +4,14 @@ import { useAuth } from '../contexts/AuthContext';
 import { useNavigate, Link, Navigate } from 'react-router-dom';
 import { Dumbbell } from 'lucide-react';
 import { isConfigured } from '../lib/firebase';
+import LogoGoogle from '../components/LogoGoogle';
+import { messageErreurAuth } from '../lib/erreursAuth';
 
 export default function Login() {
-  const { signIn, signUp, user, resetPassword } = useAuth();
+  const { signIn, signInGoogle, user, resetPassword } = useAuth();
   const navigate = useNavigate();
-  const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [displayName, setDisplayName] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [lienEnvoye, setLienEnvoye] = useState(false);
@@ -25,15 +25,25 @@ export default function Login() {
     setError('');
     setLoading(true);
     try {
-      if (isSignUp) {
-        await signUp(email, password, displayName);
-      } else {
-        await signIn(email, password);
-      }
+      await signIn(email, password);
       navigate('/');
-    } catch (err: any) {
-      setError(err.message || 'Une erreur est survenue');
+    } catch (err: unknown) {
+      setError(messageErreurAuth(err));
     } finally {
+      setLoading(false);
+    }
+  }
+
+  async function avecGoogle() {
+    setError('');
+    setLoading(true);
+    try {
+      const aFinir = await signInGoogle();
+      // Un compte Google inconnu n'a ni pseudo ni date de naissance : on le
+      // renvoie finir son inscription plutôt que de le lâcher dans l'app.
+      navigate(aFinir ? '/bienvenue' : '/');
+    } catch (err: unknown) {
+      setError(messageErreurAuth(err));
       setLoading(false);
     }
   }
@@ -83,15 +93,6 @@ export default function Login() {
           </div>
         )}
         <form onSubmit={handleSubmit}>
-          {isSignUp && (
-            <input
-              type="text"
-              placeholder="Ton prénom / pseudo"
-              value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
-              required
-            />
-          )}
           <input
             type="email"
             placeholder="Email"
@@ -109,25 +110,33 @@ export default function Login() {
           />
           {error && <p className="error">{error}</p>}
           <button type="submit" disabled={loading}>
-            {loading ? '...' : isSignUp ? 'Créer mon compte' : 'Se connecter'}
+            {loading ? '...' : 'Se connecter'}
           </button>
         </form>
 
-        {/* Seulement à la connexion : à l'inscription, il n'y a pas encore de
-            mot de passe à oublier. */}
-        {!isSignUp &&
-          (lienEnvoye ? (
-            <p className="login-reset-ok">
-              Si un compte existe avec cette adresse, le lien vient de partir. Regarde tes
-              mails, et le dossier indésirables.
-            </p>
-          ) : (
-            <button type="button" className="login-reset" onClick={motDePasseOublie} disabled={loading}>
-              Mot de passe oublié ?
-            </button>
-          ))}
-        <p className="toggle-auth" onClick={() => setIsSignUp(!isSignUp)}>
-          {isSignUp ? 'Déjà un compte ? Se connecter' : 'Pas de compte ? En créer un'}
+        {/* La connexion Google sert aussi d'inscription : un compte Google
+            inconnu est créé, et l'inscription guidée lui demande son pseudo
+            et sa date de naissance avant de le laisser entrer. */}
+        <div className="login-ou"><span>ou</span></div>
+        <button type="button" className="login-google" onClick={avecGoogle} disabled={loading}>
+          <LogoGoogle size={18} />
+          Continuer avec Google
+        </button>
+
+        {lienEnvoye ? (
+          <p className="login-reset-ok">
+            Si un compte existe avec cette adresse, le lien vient de partir. Regarde tes
+            mails, et le dossier indésirables.
+          </p>
+        ) : (
+          <button type="button" className="login-reset" onClick={motDePasseOublie} disabled={loading}>
+            Mot de passe oublié ?
+          </button>
+        )}
+        {/* La création de compte a sa propre page : trois écrans de
+            présentation, puis le pseudo, la date de naissance et l'adresse. */}
+        <p className="toggle-auth">
+          <Link to="/bienvenue">Pas de compte ? En créer un</Link>
         </p>
         {/* Beaucoup arrivent ici par un lien et repartent sans savoir que
             l'app s'installe. La vitrine explique et propose l'installation. */}
