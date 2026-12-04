@@ -5,14 +5,15 @@ import { doc, getDoc, getDocs, collection, query, where, limit, updateDoc, addDo
 import { db } from '../lib/firebase';
 import { passeCache, docsEnCache } from '../lib/lectureCache';
 import { getCardsBySet, RARITY_ORDER } from '../lib/cards';
-import { avatarParId, avatarsPossedes } from '../lib/avatars';
+import { avatarParId, avatarsPossedes, styleCadre, CADRE_DEFAUT } from '../lib/avatars';
 import type { AvatarCarte } from '../lib/avatars';
+import CadreurAvatar from '../components/CadreurAvatar';
 import { SEASONS, lastStartedSeasonIndex } from '../lib/passes';
 import { useUserProgress } from '../lib/useUserProgress';
 import { Layers } from 'lucide-react';
 import { niveauDepuisXp } from '../lib/niveaux';
 import { totalReps as sumReps } from '../lib/stats';
-import type { Session, Program } from '../types';
+import type { CadreAvatar, Session, Program } from '../types';
 import { sortBadges } from '../lib/badges';
 import { bestAmrapsByCircuit } from '../lib/amrap';
 import BadgeSlab from '../components/BadgeSlab';
@@ -47,6 +48,7 @@ export default function Profile() {
   const { progress, loading: progressLoading } = useUserProgress(targetUid);
   const ownedCards = progress?.ownedCards || {};
   const avatarCardId = progress?.avatarCardId;
+  const avatarCadre = progress?.avatarCadre;
 
   const [displayName, setDisplayName] = useState('');
   const [sessions, setSessions] = useState<Session[]>([]);
@@ -59,6 +61,11 @@ export default function Profile() {
     ? Math.min(100, (niveau.dansNiveau / niveau.pourSuivant) * 100)
     : 100;
   const [showAvatarPicker, setShowAvatarPicker] = useState(false);
+  /* La carte en cours de cadrage. Choisir une carte ne la pose plus
+     directement : on passe d'abord par le cercle, parce qu'une photo bien
+     choisie mal cadrée ne montre qu'une épaule. */
+  const [aCadrer, setACadrer] = useState<AvatarCarte | null>(null);
+  const [posePhoto, setPosePhoto] = useState(false);
   const [programs, setPrograms] = useState<Program[]>([]);
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
@@ -253,11 +260,23 @@ export default function Profile() {
   const lotsAvatars = avatarsPossedes(progress || undefined);
   const avatarCard = avatarParId(avatarCardId);
 
-  async function selectAvatar(carte: AvatarCarte | null) {
+  /** Revenir à l'initiale du pseudo : rien à cadrer, donc rien à demander. */
+  async function retireAvatar() {
     if (!targetUid) return;
-    const newId = carte?.id || null;
-    await updateDoc(doc(db, 'userProgress', targetUid), { avatarCardId: newId });
+    await updateDoc(doc(db, 'userProgress', targetUid), { avatarCardId: null, avatarCadre: null });
     setShowAvatarPicker(false);
+  }
+
+  async function poseAvatar(carte: AvatarCarte, cadre: CadreAvatar) {
+    if (!targetUid) return;
+    setPosePhoto(true);
+    try {
+      await updateDoc(doc(db, 'userProgress', targetUid), { avatarCardId: carte.id, avatarCadre: cadre });
+      setACadrer(null);
+      setShowAvatarPicker(false);
+    } finally {
+      setPosePhoto(false);
+    }
   }
 
   if (loading || progressLoading) return <div className="page loading"><Loader /></div>;
@@ -283,7 +302,12 @@ export default function Profile() {
               onClick={isOwnProfile ? () => setShowAvatarPicker(true) : undefined}
             >
               {avatarCard?.image ? (
-                <img src={avatarCard.image} alt={avatarCard.nom} className="profile-avatar-img" />
+                <img
+                  src={avatarCard.image}
+                  alt={avatarCard.nom}
+                  className={`profile-avatar-img ${avatarCadre ? 'cadre' : ''}`}
+                  style={styleCadre(avatarCadre)}
+                />
               ) : (
                 (displayName || '?')[0].toUpperCase()
               )}
@@ -378,7 +402,7 @@ export default function Profile() {
                 <div className="avatar-picker-grid">
                   <div
                     className={`avatar-picker-item ${!avatarCardId ? 'selected' : ''}`}
-                    onClick={() => selectAvatar(null)}
+                    onClick={retireAvatar}
                   >
                     <div className="avatar-picker-default">
                       {(displayName || '?')[0].toUpperCase()}
@@ -393,7 +417,7 @@ export default function Profile() {
                         <div
                           key={carte.id}
                           className={`avatar-picker-item ${avatarCardId === carte.id ? 'selected' : ''}`}
-                          onClick={() => selectAvatar(carte)}
+                          onClick={() => setACadrer(carte)}
                         >
                           {carte.image ? (
                             <img src={carte.image} alt={carte.nom} loading="lazy" />
@@ -409,6 +433,18 @@ export default function Profile() {
             )}
           </div>
         </div>
+      )}
+
+      {aCadrer && (
+        <CadreurAvatar
+          carte={aCadrer}
+          /* On repart du cadrage en place quand c'est la même carte : ouvrir
+             le cadreur pour retoucher ne doit pas tout remettre à plat. */
+          depart={(aCadrer.id === avatarCardId && avatarCadre) || CADRE_DEFAUT}
+          enregistrement={posePhoto}
+          onAnnuler={() => setACadrer(null)}
+          onValider={(cadre) => poseAvatar(aCadrer, cadre)}
+        />
       )}
 
       {isOwnProfile && (

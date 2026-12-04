@@ -1,4 +1,5 @@
-import type { UserProgress } from '../types';
+import type { CSSProperties } from 'react';
+import type { CadreAvatar, UserProgress } from '../types';
 import { getCardById, getCardsBySet, RARITY_ORDER } from './cards';
 import { SEASONS, lastStartedSeasonIndex } from './passes';
 import { SET_INTERGALACTIQUE } from './intergalactique';
@@ -120,4 +121,50 @@ export function avatarsPossedes(progress?: UserProgress): LotAvatars[] {
   }
 
   return lots;
+}
+
+/**
+ * Le cadrage par défaut, qui reprend celui d'avant.
+ *
+ * Tant que personne n'avait la main, toutes les photos étaient agrandies de
+ * 60 % et poussées vers le haut, parce que c'est là que se trouve un visage
+ * sur la plupart des cartes. Le cadreur s'ouvre donc sur cette image-là : on
+ * part de ce qu'on voyait, on ne recommence pas de zéro.
+ */
+export const CADRE_DEFAUT: CadreAvatar = { x: 0, y: 8, z: 1.6 };
+
+/**
+ * Ce qu'il faut poser sur l'image pour obtenir le cadrage choisi.
+ *
+ * L'échelle s'applique avant le décalage : les pourcentages restent donc
+ * ceux du cercle, et non ceux de l'image agrandie. Sans ça, déplacer d'un
+ * cran ne ferait pas le même chemin selon le zoom.
+ */
+export function styleCadre(cadre?: CadreAvatar): CSSProperties | undefined {
+  if (!cadre) return undefined;
+  return { transform: `translate(${cadre.x}%, ${cadre.y}%) scale(${cadre.z})` };
+}
+
+/**
+ * Jusqu'où l'image peut glisser sans laisser de vide, en % du cercle.
+ *
+ * `object-fit: cover` remplit déjà le cercle à l'échelle 1 : le débord ne
+ * vient que de l'agrandissement, et du côté le plus long de la photo.
+ */
+export function limites(cadre: CadreAvatar, ratio: number): { x: number; y: number } {
+  const large = ratio >= 1;
+  const debordX = large ? cadre.z * ratio - 1 : cadre.z - 1;
+  const debordY = large ? cadre.z - 1 : cadre.z / ratio - 1;
+  return { x: Math.max(0, debordX * 50), y: Math.max(0, debordY * 50) };
+}
+
+/** Le cadrage ramené dans ses limites, pour que le cercle reste plein. */
+export function borne(cadre: CadreAvatar, ratio: number): CadreAvatar {
+  const z = Math.min(4, Math.max(1, cadre.z));
+  const max = limites({ ...cadre, z }, ratio);
+  return {
+    z,
+    x: Math.min(max.x, Math.max(-max.x, cadre.x)),
+    y: Math.min(max.y, Math.max(-max.y, cadre.y)),
+  };
 }

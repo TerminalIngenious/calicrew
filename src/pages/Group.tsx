@@ -20,7 +20,7 @@ import type { DocumentReference, DocumentSnapshot, Query, QuerySnapshot } from '
 import { db } from '../lib/firebase';
 import { passeCache } from '../lib/lectureCache';
 import { getCardById, getCardDisplayName, getAllCurrentCards, RARITY_COLORS } from '../lib/cards';
-import { avatarParId } from '../lib/avatars';
+import { avatarParId, styleCadre } from '../lib/avatars';
 import { getCurrentSeason } from '../lib/passes';
 import { totalReps as sumReps, totalTonnage } from '../lib/stats';
 import { pasDuMoisTotal } from '../lib/pas';
@@ -72,7 +72,12 @@ function MemberAvatar({ entry }: { entry: LeaderboardEntry }) {
   if (card?.image) {
     return (
       <div className="leaderboard-avatar has-image">
-        <img src={card.image} alt="" className="profile-avatar-img" />
+        <img
+          src={card.image}
+          alt=""
+          className={`profile-avatar-img ${entry.avatarCadre ? 'cadre' : ''}`}
+          style={styleCadre(entry.avatarCadre)}
+        />
       </div>
     );
   }
@@ -271,6 +276,7 @@ export default function Group() {
         exerciseVariety: exerciseIds.size,
         totalPoids: totalTonnage(sessions),
         avatarCardId: progress?.avatarCardId,
+        avatarCadre: progress?.avatarCadre,
       };
     });
 

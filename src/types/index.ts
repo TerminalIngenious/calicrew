@@ -145,6 +145,25 @@ export interface LeaderboardEntry {
   /** Kilos soulevés dans le mois : somme des charge × reps. */
   totalPoids: number;
   avatarCardId?: string;
+  avatarCadre?: CadreAvatar;
+}
+
+/**
+ * Le cadrage d'un avatar dans son cercle.
+ *
+ * Les cartes sont des portraits en pied, des photos de groupe recadrées, des
+ * visages collés en haut : aucun cadrage automatique ne pouvait convenir aux
+ * trois catalogues à la fois. Le joueur place lui-même ce qu'il veut voir.
+ *
+ * Les décalages sont en pourcentage du diamètre du cercle, pas en pixels :
+ * le même cadrage doit tenir sur l'avatar de 64 px du profil comme sur celui
+ * de 28 px du chat.
+ */
+export interface CadreAvatar {
+  x: number;
+  y: number;
+  /** Agrandissement. Jamais sous 1, sinon un vide apparaît dans le cercle. */
+  z: number;
 }
 
 // ── Cards ──
@@ -225,6 +244,9 @@ export interface ChatMessage {
   uid: string;
   displayName: string;
   avatarCardId?: string;
+  /* Copié dans le message avec l'identifiant de la carte, comme lui : un
+     message déjà envoyé garde l'avatar qu'il avait ce jour-là. */
+  avatarCadre?: CadreAvatar;
   text: string;
   createdAt: number;
 }
@@ -382,6 +404,8 @@ export interface UserProgress {
   achievementsClaimed: string[];
   currentSeasonId: string;
   avatarCardId?: string;
+  /** Le cadrage choisi pour cet avatar. Voir CadreAvatar. */
+  avatarCadre?: CadreAvatar;
   weeklyQuestSelection?: WeeklyQuestSelection;
   monthlyRewardsClaimed?: string;
   badges?: RankBadge[];

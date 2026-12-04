@@ -1296,6 +1296,111 @@ body {
   transform: translateX(-50%);
 }
 
+/* Une photo cadrée à la main ne suit plus l'agrandissement d'office : elle
+   remplit le cercle, et c'est la transformation inscrite dans le style qui
+   la place. Le `transform-origin` est au centre pour que le zoom parte du
+   milieu du cercle, là où se trouve ce qu'on vient de viser. */
+.profile-avatar-img.cadre {
+  width: 100%;
+  height: 100%;
+  object-position: center;
+  left: 0;
+  transform-origin: center;
+}
+
+/* ── Cadreur d'avatar ── */
+
+.cadreur-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.cadreur {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  padding: 1.25rem;
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.cadreur-titre {
+  margin: 0;
+  font-size: 1rem;
+  text-align: center;
+}
+
+.cadreur-aide {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* La scène est le cercle lui-même, à la taille où on le manipule : ce qu'on
+   voit en glissant est exactement ce qui finira à côté du pseudo. */
+.cadreur-scene {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #1c1c1e;
+  border: 2px solid var(--accent);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.cadreur-scene:active { cursor: grabbing; }
+
+.cadreur-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform-origin: center;
+  pointer-events: none;
+}
+
+.cadreur-emoji {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: 4rem;
+}
+
+.cadreur-zoom {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.cadreur-zoom input { flex: 1; accent-color: var(--accent); }
+
+.cadreur-actions {
+  display: flex;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.cadreur-actions button { flex: 1; }
+
 .leaderboard-info {
   flex: 1;
 }

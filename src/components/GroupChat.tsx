@@ -10,11 +10,14 @@ import {
   doc,
 } from 'firebase/firestore';
 import { db } from '../lib/firebase';
-import { avatarParId } from '../lib/avatars';
-import type { ChatMessage, UserProgress } from '../types';
+import { avatarParId, styleCadre } from '../lib/avatars';
+import type { CadreAvatar, ChatMessage, UserProgress } from '../types';
 import { Send } from 'lucide-react';
 
-function ChatAvatar({ displayName, avatarCardId }: { displayName: string; avatarCardId?: string }) {
+function ChatAvatar(
+  { displayName, avatarCardId, avatarCadre }:
+  { displayName: string; avatarCardId?: string; avatarCadre?: CadreAvatar }
+) {
   // Le catalogue complet : saisons passées et events compris. Le chat ne
   // lisait que la saison en cours, donc la moitié des avatars retombaient sur
   // l'initiale du pseudo.
@@ -22,7 +25,12 @@ function ChatAvatar({ displayName, avatarCardId }: { displayName: string; avatar
   if (card?.image) {
     return (
       <div className="chat-avatar has-image">
-        <img src={card.image} alt="" className="profile-avatar-img" />
+        <img
+          src={card.image}
+          alt=""
+          className={`profile-avatar-img ${avatarCadre ? 'cadre' : ''}`}
+          style={styleCadre(avatarCadre)}
+        />
       </div>
     );
   }
@@ -57,6 +65,7 @@ export default function GroupChat({ groupId }: Props) {
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const [avatarCardId, setAvatarCardId] = useState<string | undefined>();
+  const [avatarCadre, setAvatarCadre] = useState<CadreAvatar | undefined>();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatBodyRef = useRef<HTMLDivElement>(null);
 
@@ -64,7 +73,9 @@ export default function GroupChat({ groupId }: Props) {
     if (!user) return;
     getDoc(doc(db, 'userProgress', user.uid)).then((snap) => {
       if (snap.exists()) {
-        setAvatarCardId((snap.data() as UserProgress).avatarCardId);
+        const prog = snap.data() as UserProgress;
+        setAvatarCardId(prog.avatarCardId);
+        setAvatarCadre(prog.avatarCadre);
       }
     });
   }, [user]);
@@ -110,6 +121,7 @@ export default function GroupChat({ groupId }: Props) {
         createdAt: Date.now(),
       };
       if (avatarCardId) msgData.avatarCardId = avatarCardId;
+      if (avatarCadre) msgData.avatarCadre = avatarCadre;
       await addDoc(collection(db, 'chatMessages'), msgData);
       setText('');
     } catch (err) {
@@ -136,7 +148,11 @@ export default function GroupChat({ groupId }: Props) {
             return (
               <div key={msg.id} className={`chat-msg ${isMe ? 'me' : ''}`}>
                 {!isMe && (
-                  <ChatAvatar displayName={msg.displayName} avatarCardId={msg.avatarCardId} />
+                  <ChatAvatar
+                    displayName={msg.displayName}
+                    avatarCardId={msg.avatarCardId}
+                    avatarCadre={msg.avatarCadre}
+                  />
                 )}
                 <div className="chat-msg-content">
                   {!isMe && <span className="chat-msg-name">{msg.displayName}</span>}
