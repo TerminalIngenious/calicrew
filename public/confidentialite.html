@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CaliCrew — Confidentialité</title>
+<meta name="description" content="Quelles données CaliCrew collecte, pourquoi, où elles sont rangées, et comment les faire supprimer.">
+<style>
+  :root { color-scheme: dark; --or: #ff9f0a; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #000; color: #f5f5f7;
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    padding: 0 max(20px, env(safe-area-inset-left, 0px));
+  }
+  main { max-width: 740px; margin: 0 auto; padding: 56px 0 80px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; margin-bottom: 40px; }
+  .logo img { width: 30px; height: 30px; border-radius: 7px; }
+  h1 { font-size: 34px; line-height: 1.1; letter-spacing: -.02em; margin: 0 0 10px; }
+  h2 { font-size: 20px; letter-spacing: -.01em; margin: 40px 0 12px; }
+  h3 { font-size: 16px; margin: 26px 0 6px; }
+  p, li { color: #c7c7cc; }
+  .chapo { font-size: 18px; color: #8e8e93; margin: 0 0 8px; }
+  ul { padding-left: 20px; }
+  li { margin: 6px 0; }
+  code { background: #1c1c1e; border: 1px solid #2c2c2e; border-radius: 6px; padding: 2px 6px; font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #2c2c2e; vertical-align: top; }
+  th { color: #8e8e93; font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
+  a { color: var(--or); }
+  .maj { color: #8e8e93; font-size: 14px; margin-top: 48px; border-top: 1px solid #2c2c2e; padding-top: 16px; }
+  .encadre { background: #1c1c1e; border: 1px solid #2c2c2e; border-radius: 12px; padding: 16px 18px; margin: 18px 0; }
+  .encadre p:last-child { margin-bottom: 0; }
+</style>
+</head>
+<body>
+<main>
+<div class="logo"><img src="/icon-512.png" alt=""> CaliCrew</div>
+
+<h1>Confidentialité</h1>
+<p class="chapo">Ce qu'on garde, pourquoi, et comment le faire effacer.</p>
+
+<p>
+  CaliCrew est une application de suivi d'entraînement éditée par un particulier, pour un
+  petit groupe. Elle ne vit d'aucune publicité, ne revend rien, et ne mesure pas
+  l'audience : il n'y a ni traceur, ni outil de statistiques tiers dans l'app.
+</p>
+<p>
+  Responsable du traitement : Mattéo Simon —
+  <a href="mailto:contactcalicrew@gmail.com">contactcalicrew@gmail.com</a>.
+</p>
+
+<h2>Ce qui est collecté</h2>
+<table>
+  <tr><th>Donnée</th><th>Pourquoi</th></tr>
+  <tr><td>Adresse e-mail</td><td>Identifier le compte, permettre la reconnexion et l'envoi
+    du récapitulatif mensuel.</td></tr>
+  <tr><td>Pseudo</td><td>S'afficher auprès du groupe : classement, chat, échanges.</td></tr>
+  <tr><td>Date de naissance</td><td>Donnée à l'inscription. Elle sert à connaître l'âge
+    des membres ; elle n'est pas affichée au groupe.</td></tr>
+  <tr><td>Séances, exercices, séries, charges, durées, pas</td><td>C'est le cœur de
+    l'app : la progression, les records et les classements s'en déduisent.</td></tr>
+  <tr><td>Progression de jeu : niveau, XP, CaliPass, cartes, badges</td><td>Faire
+    fonctionner le pass, les coffres, les événements et les échanges.</td></tr>
+  <tr><td>Messages du chat de groupe</td><td>Les afficher aux membres du groupe.</td></tr>
+  <tr><td>Abonnement aux notifications</td><td>Envoyer les rappels et les annonces, si et
+    seulement si la personne les a activés. Il s'agit d'une adresse technique fournie par
+    le navigateur, pas d'un identifiant personnel.</td></tr>
+</table>
+<p>
+  Aucune donnée de localisation n'est collectée. Les distances d'une sortie sont saisies à
+  la main.
+</p>
+
+<h2>Où c'est rangé</h2>
+<ul>
+  <li><b>Base de données et comptes</b> — Google Firebase (Firestore et Authentication).
+    La base est hébergée dans l'Union européenne, en multi-région <code>eur3</code>
+    (Belgique et Pays-Bas).</li>
+  <li><b>Hébergement du site et fonctions serveur</b> — Vercel. Les fonctions s'exécutent
+    aux États-Unis ; les pages sont servies depuis le réseau de diffusion le plus
+    proche.</li>
+  <li><b>E-mails</b> — Brevo, uniquement pour les messages transactionnels, comme le
+    récapitulatif mensuel.</li>
+  <li><b>Notifications</b> — le service de notifications du navigateur utilisé (Apple,
+    Google ou Mozilla selon l'appareil).</li>
+  <li><b>Connexion Google</b> — si elle est choisie, Google nous transmet l'adresse e-mail
+    et le nom public du compte, rien d'autre.</li>
+</ul>
+
+<h2>Le connecteur MCP</h2>
+<p>
+  CaliCrew propose un connecteur qui permet à une application d'intelligence artificielle
+  de lire le compte d'un membre et d'y écrire des programmes. Il ne fonctionne qu'après
+  une autorisation explicite, donnée sur une page de CaliCrew.
+</p>
+<ul>
+  <li>Une fois autorisée, l'app d'IA peut lire les séances, les totaux, les records, le
+    catalogue d'exercices et le classement du mois du groupe, et créer des programmes.</li>
+  <li>Elle ne reçoit jamais le mot de passe, et n'accède à aucun autre compte que celui
+    qui l'a autorisée.</li>
+  <li>Les données lues sont alors traitées par cette application d'IA, selon <b>ses</b>
+    propres règles de confidentialité.</li>
+  <li>Retirer le connecteur dans l'app d'IA coupe l'accès. Le jeton d'accès expire de
+    toute façon au bout de 24 heures et le jeton de renouvellement au bout de 90 jours.</li>
+</ul>
+<p>
+  Les jetons ne sont jamais rangés en clair : seule leur empreinte est conservée, comme
+  pour un mot de passe.
+</p>
+
+<h2>Partage</h2>
+<p>
+  Rien n'est vendu, loué, ni transmis à des fins publicitaires. Les seuls tiers qui voient
+  des données sont les prestataires techniques listés plus haut, et l'application d'IA que
+  le membre a lui-même autorisée.
+</p>
+<p>
+  À l'intérieur de l'app, les autres membres voient le pseudo, l'avatar, les séances, les
+  chiffres du classement, les badges et les cartes. C'est le principe d'une app de groupe.
+  L'adresse e-mail et la date de naissance, elles, ne sont jamais montrées aux autres
+  membres.
+</p>
+
+<h2>Durée de conservation</h2>
+<p>
+  Les données sont conservées tant que le compte existe. Une demande de suppression
+  envoyée à <a href="mailto:contactcalicrew@gmail.com">contactcalicrew@gmail.com</a>
+  entraîne l'effacement du compte et de tout ce qui s'y rattache.
+</p>
+
+<h2>Droits</h2>
+<p>
+  Chacun peut demander l'accès à ses données, leur rectification, leur suppression, ou
+  s'opposer à leur traitement, en écrivant à
+  <a href="mailto:contactcalicrew@gmail.com">contactcalicrew@gmail.com</a>. Le pseudo et
+  l'avatar se modifient directement dans l'app, et les notifications se coupent depuis
+  l'écran des réglages.
+</p>
+
+<h2>Enfants</h2>
+<p>
+  L'app n'est pas destinée aux moins de 13 ans. Si un compte de cette tranche d'âge nous
+  est signalé, il est supprimé.
+</p>
+
+<p class="maj">
+  Mise à jour le 4 décembre 2026. Toute modification sera publiée sur cette page.
+  · <a href="/connecteur.html">Le connecteur</a>
+</p>
+</main>
+</body>
+</html>

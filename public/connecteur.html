@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CaliCrew — Le connecteur</title>
+<meta name="description" content="Documentation du connecteur MCP de CaliCrew : ce qu'il permet, comment le brancher, et ce à quoi il donne accès.">
+<style>
+  :root { color-scheme: dark; --or: #ff9f0a; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #000; color: #f5f5f7;
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    padding: 0 max(20px, env(safe-area-inset-left, 0px));
+  }
+  main { max-width: 740px; margin: 0 auto; padding: 56px 0 80px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; margin-bottom: 40px; }
+  .logo img { width: 30px; height: 30px; border-radius: 7px; }
+  h1 { font-size: 34px; line-height: 1.1; letter-spacing: -.02em; margin: 0 0 10px; }
+  h2 { font-size: 20px; letter-spacing: -.01em; margin: 40px 0 12px; }
+  h3 { font-size: 16px; margin: 26px 0 6px; }
+  p, li { color: #c7c7cc; }
+  .chapo { font-size: 18px; color: #8e8e93; margin: 0 0 8px; }
+  ul { padding-left: 20px; }
+  li { margin: 6px 0; }
+  code { background: #1c1c1e; border: 1px solid #2c2c2e; border-radius: 6px; padding: 2px 6px; font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #2c2c2e; vertical-align: top; }
+  th { color: #8e8e93; font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
+  a { color: var(--or); }
+  .maj { color: #8e8e93; font-size: 14px; margin-top: 48px; border-top: 1px solid #2c2c2e; padding-top: 16px; }
+  .encadre { background: #1c1c1e; border: 1px solid #2c2c2e; border-radius: 12px; padding: 16px 18px; margin: 18px 0; }
+  .encadre p:last-child { margin-bottom: 0; }
+</style>
+</head>
+<body>
+<main>
+<div class="logo"><img src="/icon-512.png" alt=""> CaliCrew</div>
+
+<h1>Le connecteur CaliCrew</h1>
+<p class="chapo">Brancher une IA sur son carnet d'entraînement.</p>
+
+<p>
+  CaliCrew est une application de suivi d'entraînement en extérieur : on y note ses
+  séances, on suit sa progression, on collectionne des cartes et on se mesure à son
+  groupe. Le connecteur donne à une app d'IA l'accès au compte d'un membre — ses
+  séances et ses chiffres — et l'autorise à lui écrire des programmes.
+</p>
+
+<h2>Se brancher</h2>
+<p>
+  Dans Claude : <b>Paramètres → Connecteurs → Ajouter un connecteur personnalisé</b>, puis
+  cette adresse :
+</p>
+<p><code>https://calicrew.vercel.app/api/mcp</code></p>
+<p>
+  Le reste se fait tout seul. Une page de CaliCrew s'ouvre, dit en toutes lettres ce que
+  l'app pourra faire, et attend la validation du membre. Aucun jeton à recopier, et le mot
+  de passe ne sort jamais de CaliCrew.
+</p>
+<p>
+  Il faut un compte CaliCrew : sans lui, le connecteur ne donne accès à rien. Chaque
+  membre autorise pour lui-même et ne voit que son propre compte.
+</p>
+
+<h2>Les outils</h2>
+<table>
+  <tr><th>Outil</th><th>Ce qu'il rend</th></tr>
+  <tr>
+    <td><code>mes_seances</code></td>
+    <td>Les séances terminées, de la plus récente à la plus ancienne : exercices, séries
+      réalisées, charges, durée. L'unité de chaque exercice est donnée — certaines séries
+      se comptent en répétitions, d'autres en secondes de maintien.</td>
+  </tr>
+  <tr>
+    <td><code>mon_bilan</code></td>
+    <td>Les totaux : séances, répétitions, temps, niveau, XP, CaliPass, séances de la
+      semaine et du mois, exercices les plus travaillés, records personnels.</td>
+  </tr>
+  <tr>
+    <td><code>catalogue_exercices</code></td>
+    <td>Les exercices que l'app connaît, avec leur identifiant, leur catégorie et leur
+      unité. À lire avant d'écrire un programme.</td>
+  </tr>
+  <tr>
+    <td><code>classement_du_mois</code></td>
+    <td>Le classement du mois pour le groupe : séances et répétitions par membre.</td>
+  </tr>
+  <tr>
+    <td><code>cree_programme</code></td>
+    <td><b>Écrit.</b> Enregistre un programme dans le compte du membre. Il apparaît
+      aussitôt dans l'app et peut être lancé comme une séance.</td>
+  </tr>
+</table>
+
+<div class="encadre">
+  <p>
+    <b><code>cree_programme</code> est le seul outil qui écrit.</b> Aucun outil ne
+    supprime, ne modifie une séance passée, ni ne touche aux cartes, aux échanges ou aux
+    messages du groupe.
+  </p>
+</div>
+
+<h2>Ce que ça donne, concrètement</h2>
+<ul>
+  <li>« Regarde mes six dernières séances et écris-moi un programme haut du corps pour
+    jeudi. »</li>
+  <li>« Est-ce que je progresse aux tractions depuis deux mois ? »</li>
+  <li>« Je stagne au développé couché, qu'est-ce que je rate ? »</li>
+  <li>« Où j'en suis par rapport au groupe ce mois-ci ? »</li>
+</ul>
+
+<h2>Sécurité</h2>
+<ul>
+  <li>L'autorisation passe par OAuth 2.1 avec PKCE. L'app d'IA ne reçoit jamais le mot de
+    passe, seulement un jeton révocable.</li>
+  <li>Les outils agissent au nom du membre connecté. Aucun n'a de champ pour désigner
+    quelqu'un d'autre : l'identité vient du jeton, jamais des arguments.</li>
+  <li>Le jeton d'accès vaut 24 heures et se renouvelle tout seul. Retirer le connecteur
+    dans l'app d'IA coupe l'accès.</li>
+</ul>
+
+<h2>Aide</h2>
+<p>
+  Une question, un problème, une demande de suppression :
+  <a href="mailto:contactcalicrew@gmail.com">contactcalicrew@gmail.com</a>.
+</p>
+<p>
+  <a href="/confidentialite.html">Politique de confidentialité</a> ·
+  <a href="/decouvrir">Découvrir CaliCrew</a>
+</p>
+
+<p class="maj">Mise à jour le 4 décembre 2026.</p>
+</main>
+</body>
+</html>
