@@ -10,13 +10,29 @@
  * reste, et de vérifier un calcul en l'appelant directement.
  */
 
-const JOUR = 24 * 60 * 60 * 1000;
 
-/** Minuit, il y a `recul` jours. Bornes locales : c'est une journée vécue. */
+/**
+ * Minuit, il y a `recul` jours. Bornes locales : c'est une journée vécue.
+ *
+ * Le recul se fait sur la date civile et non en retirant des millisecondes :
+ * la journée du changement d'heure dure 23 ou 25 heures, et un calcul en
+ * millisecondes placerait la frontière à 23 h ou à 1 h du matin.
+ */
 function minuit(recul = 0) {
   const d = new Date();
   d.setHours(0, 0, 0, 0);
-  return d.getTime() - recul * JOUR;
+  d.setDate(d.getDate() - recul);
+  return d.getTime();
+}
+
+/** Minuit du lundi, `recul` semaines en arrière. `recul = 0` : cette semaine. */
+function lundi(recul = 0) {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  const jour = d.getDay();
+  // Dimanche appartient à la semaine qui s'achève, pas à celle qui commence.
+  d.setDate(d.getDate() - (jour === 0 ? 6 : jour - 1) - recul * 7);
+  return d.getTime();
 }
 
 /**
@@ -154,7 +170,10 @@ function calcule({ users, sessions, groups, progress }) {
   const parJour = [];
   for (let i = 29; i >= 0; i--) {
     const debut = minuit(i);
-    const duJour = sessions.filter((s) => quand(s) >= debut && quand(s) < debut + JOUR);
+    // Minuit du lendemain plutôt que « + 24 h » : le jour du changement
+    // d'heure, la journée ne fait pas vingt-quatre heures.
+    const fin = minuit(i - 1);
+    const duJour = sessions.filter((s) => quand(s) >= debut && quand(s) < fin);
     parJour.push({
       jour: new Date(debut).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }),
       seances: duJour.length,
@@ -162,10 +181,20 @@ function calcule({ users, sessions, groups, progress }) {
     });
   }
 
+  /*
+   * Des semaines civiles, du lundi au dimanche.
+   *
+   * C'étaient des fenêtres glissantes de sept jours finissant aujourd'hui,
+   * étiquetées par leur premier jour. La barre « Semaine du 28/11 » contenait
+   * donc aussi les séances du 1er au 4 décembre, qui sont celles de la
+   * semaine d'après : l'étiquette disait une semaine, la barre en comptait
+   * une autre. La dernière barre est celle en cours, et elle est incomplète —
+   * c'est normal, elle se remplit jusqu'à dimanche.
+   */
   const parSemaine = [];
   for (let i = 11; i >= 0; i--) {
-    const debut = minuit(i * 7 + 6);
-    const fin = minuit(i * 7) + JOUR;
+    const debut = lundi(i);
+    const fin = lundi(i - 1);
     const deLaSemaine = sessions.filter((s) => quand(s) >= debut && quand(s) < fin);
     parSemaine.push({
       semaine: new Date(debut).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }),
