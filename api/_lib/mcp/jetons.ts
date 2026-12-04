@@ -81,15 +81,29 @@ export async function lisDemande(id: string): Promise<Demande | null> {
   return d.expire > Date.now() ? d : null;
 }
 
+/**
+ * Retire les champs absents avant d'écrire.
+ *
+ * Firestore refuse `undefined` et fait échouer l'écriture entière. Les
+ * paramètres facultatifs d'OAuth — `state`, `scope`, `resource` — sont
+ * absents la plupart du temps : sans ce nettoyage, une demande parfaitement
+ * valide partait en erreur 500 au moment de l'enregistrer.
+ */
+function sansVides<T extends object>(o: T): T {
+  return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as T;
+}
+
 export async function creeDemande(d: Omit<Demande, 'expire'>): Promise<string> {
   const id = randomBytes(18).toString('base64url');
-  await getDb().collection('mcpDemandes').doc(id).set({ ...d, expire: Date.now() + DUREE_DEMANDE });
+  await getDb().collection('mcpDemandes').doc(id)
+    .set(sansVides({ ...d, expire: Date.now() + DUREE_DEMANDE }));
   return id;
 }
 
 export async function creeCode(c: Omit<Code, 'expire'>): Promise<string> {
   const code = secret('ccc');
-  await getDb().collection('mcpCodes').doc(empreinte(code)).set({ ...c, expire: Date.now() + DUREE_CODE });
+  await getDb().collection('mcpCodes').doc(empreinte(code))
+    .set(sansVides({ ...c, expire: Date.now() + DUREE_CODE }));
   return code;
 }
 
