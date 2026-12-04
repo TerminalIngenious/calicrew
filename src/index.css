@@ -2987,6 +2987,47 @@ body {
   opacity: 0.65;
 }
 
+/* Les charges d'un AMRAP terminé, en mode modification. Une ligne par
+   exercice du circuit : à trois ou quatre exercices, une grille serait plus
+   compacte mais ferait tomber les noms longs sur deux lignes. */
+.amrap-edit-charges {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.amrap-edit-titre {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.amrap-edit-charge {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.amrap-edit-charge em {
+  flex: 1;
+  font-style: normal;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.amrap-edit-charge .recap-set-input {
+  width: 3.6rem;
+  text-align: right;
+  font-size: 0.95rem;
+}
+
 .recap-exercise-total {
   font-size: 0.8rem;
   color: var(--text-muted);

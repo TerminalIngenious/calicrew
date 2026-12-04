@@ -667,6 +667,36 @@ export default function LiveSession() {
               </div>
             )}
 
+            {/* Les charges du circuit, modifiables une fois l'AMRAP fini.
+                Elles se posaient à la composition du circuit et nulle part
+                ailleurs : un lest oublié ou mal saisi restait faux pour
+                toujours, alors qu'il compte dans le tonnage, le classement
+                des poids et les badges de charge.
+
+                Une charge par exercice, et non par tour : c'est ainsi
+                qu'un AMRAP se range — les séries sont fabriquées à
+                l'enregistrement, une par tour, et héritent de celle-ci. */}
+            {editing && session.exercises.length > 0 && (
+              <div className="amrap-edit-charges">
+                <span className="amrap-edit-titre">Charges</span>
+                {session.exercises.map((ex, exIdx) => (
+                  <label key={exIdx} className="amrap-edit-charge">
+                    <em>{ex.exerciseName}</em>
+                    <input
+                      type="number"
+                      className="recap-set-input"
+                      inputMode="decimal"
+                      step="0.5"
+                      min="0"
+                      value={ex.weighted ? ex.weight ?? 0 : 0}
+                      onChange={(e) => editPoids(exIdx, parseFloat(e.target.value) || 0)}
+                    />
+                    <span>kg</span>
+                  </label>
+                ))}
+              </div>
+            )}
+
             <div style={{ marginTop: '0.75rem' }}>
               <div className="amrap-detail-ligne">
                 <em>Durée</em>
