@@ -83,6 +83,36 @@ export const DEFAULT_EXERCISES: Exercise[] = [
   { id: 'battements-de-jambes', name: 'Battements de jambes', category: 'core' },
   { id: 'touches-epaules', name: "Touchés d'épaules en planche", category: 'core' },
   { id: 'lever-de-bassin', name: 'Lever de bassin', category: 'core', canBeWeighted: true },
+  /*
+   * Renfo : le travail qui soutient le reste.
+   *
+   * Gainage postural, prévention de blessure, muscles qu'on ne voit pas et
+   * qui lâchent les premiers. Ils existent à part des quatre groupes parce
+   * qu'ils ne se rangent pas dedans : la planche chinoise n'est ni du
+   * tirage ni de la poussée, et des rotations d'épaule à l'élastique n'ont
+   * rien à faire au milieu des développés.
+   *
+   * Tout ce qui se tient est en secondes : compter des répétitions sur un
+   * maintien fausse les totaux et le classement (voir lib/stats.ts).
+   */
+  { id: 'chinese-plank', name: 'Planche chinoise', category: 'renfo', canBeWeighted: true, defaultUnit: 'seconds' },
+  { id: 'copenhagen-plank', name: 'Planche de Copenhague', category: 'renfo', defaultUnit: 'seconds' },
+  { id: 'nordic-curl', name: 'Leg curl nordique', category: 'renfo', canBeWeighted: true },
+  { id: 'sissy-squat', name: 'Sissy squat', category: 'renfo', canBeWeighted: true },
+  { id: 'step-up', name: 'Montée sur banc', category: 'renfo', canBeWeighted: true },
+  { id: 'good-morning', name: 'Good morning', category: 'renfo', canBeWeighted: true },
+  { id: 'jefferson-curl', name: 'Jefferson curl', category: 'renfo', canBeWeighted: true },
+  { id: 'pont-fessier-unilateral', name: 'Pont fessier unilatéral', category: 'renfo', canBeWeighted: true },
+  { id: 'clamshell', name: 'Coquille', category: 'renfo' },
+  { id: 'monster-walk', name: 'Monster walk', category: 'renfo', defaultUnit: 'seconds' },
+  { id: 'mollets-assis', name: 'Mollets assis', category: 'renfo', canBeWeighted: true },
+  { id: 'releves-tibiaux', name: 'Relevés tibiaux', category: 'renfo', canBeWeighted: true },
+  { id: 'bird-dog', name: 'Bird dog', category: 'renfo' },
+  { id: 'dead-bug', name: 'Dead bug', category: 'renfo' },
+  { id: 'tractions-scapulaires', name: 'Tractions scapulaires', category: 'renfo' },
+  { id: 'band-pull-apart', name: 'Écarté à l\'élastique', category: 'renfo' },
+  { id: 'rotations-externes', name: 'Rotations externes épaule', category: 'renfo', canBeWeighted: true },
+  { id: 'curl-poignets', name: 'Curl poignets', category: 'renfo', canBeWeighted: true },
   { id: 'planche', name: 'Planche', category: 'skill', canBeWeighted: true, defaultUnit: 'seconds' },
   { id: 'front-lever', name: 'Front lever', category: 'skill', canBeWeighted: true, defaultUnit: 'seconds' },
   { id: 'back-lever', name: 'Back lever', category: 'skill', canBeWeighted: true, defaultUnit: 'seconds' },
@@ -196,6 +226,7 @@ export const CATEGORY_LABELS: Record<Exercise['category'], string> = {
   pull: 'Tirage',
   legs: 'Jambes',
   core: 'Abdos',
+  renfo: 'Renfo',
   skill: 'Skills',
   crossfit: 'CrossFit',
   running: 'Running',

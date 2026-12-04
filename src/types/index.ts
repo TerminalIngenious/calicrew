@@ -4,7 +4,7 @@ export type SetUnit = 'reps' | 'seconds';
 export interface Exercise {
   id: string;
   name: string;
-  category: 'push' | 'pull' | 'legs' | 'core' | 'skill' | 'crossfit' | 'running' | 'velo' | 'sportco' | 'danse';
+  category: 'push' | 'pull' | 'legs' | 'core' | 'renfo' | 'skill' | 'crossfit' | 'running' | 'velo' | 'sportco' | 'danse';
   isCustom?: boolean;
   canBeWeighted?: boolean;
   /** Unité proposée par défaut. Absent = 'reps'. */
