@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { SessionsProvider } from './contexts/SessionsContext';
 import { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
@@ -151,6 +151,20 @@ function AppContent() {
 
   const season = getSeasonalTheme();
 
+  /*
+   * Les écrans qui passent par-dessus tout se taisent sur la page
+   * d'autorisation.
+   *
+   * Elle n'appartient pas à l'app : on y arrive depuis une autre, pour
+   * répondre à une question et repartir. Une intro de saison ou une file de
+   * badges à taper un par un y cachait la carte de consentement, et de
+   * l'extérieur ça ressemblait à une page noire et cassée. Les badges ne
+   * sont pas perdus pour autant — ils attendent la prochaine ouverture de
+   * l'app, puisque c'est exactement ce qu'ils font déjà.
+   */
+  const { pathname } = useLocation();
+  const enPasse = pathname.startsWith('/autoriser');
+
   useEffect(() => {
     const root = document.documentElement;
     if (season) root.dataset.season = season;
@@ -159,21 +173,21 @@ function AppContent() {
 
   return (
     <>
-      {showSplash && currentSeason && (
+      {showSplash && currentSeason && !enPasse && (
         <IntroSaison season={currentSeason} onDone={handleSplashDone} />
       )}
       {/* Au-dessus des routes : un badge peut tomber sur n'importe quelle
           page, et l'annoncer à la prochaine visite de l'accueil reviendrait
           à ne pas l'annoncer. */}
-      {user && <BadgeDeblocage />}
+      {user && !enPasse && <BadgeDeblocage />}
       {/* L'arrivée de la carte passe par-dessus tout, mais jamais pendant la
           maintenance : elle annonce la réouverture, elle ne la précède pas. */}
-      {user && !MAINTENANCE && <PorteIntergalactique />}
+      {user && !MAINTENANCE && !enPasse && <PorteIntergalactique />}
       {season === 'halloween' && <HalloweenDecor />}
       {season === 'noel' && <NoelDecor />}
       {/* Son horloge est à lui : il commence le 31 à 23h50 et finit le
           1er janvier, quand le thème de décembre est déjà éteint. */}
-      {user && <Reveillon />}
+      {user && !enPasse && <Reveillon />}
       {season === 'pink' && <PinkDecor />}
       <LimiteChargement>
         <Suspense fallback={<div className="page loading"><Loader /></div>}>
