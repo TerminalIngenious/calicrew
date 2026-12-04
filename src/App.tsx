@@ -98,6 +98,65 @@ function ProtectedRoute({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
+/**
+ * Une adresse que cette version de l'app ne connaît pas.
+ *
+ * Sans cette route, React Router ne rendait rien du tout : page noire, décor
+ * saisonnier compris, et aucun moyen de deviner ce qui se passait. C'est ce
+ * qu'on voyait en ouvrant une page ajoutée par un déploiement récent depuis
+ * un appareil qui servait encore l'ancienne version depuis son cache — la
+ * route existe, mais pas dans le fichier chargé.
+ *
+ * On demande donc au service worker d'aller chercher la nouvelle version,
+ * puis on recharge. Une seule fois par adresse : si la page reste inconnue
+ * après ça, c'est qu'elle n'existe vraiment pas, et on le dit.
+ */
+const CLE_INCONNUE = 'calicrew-route-inconnue';
+
+function Introuvable() {
+  const { pathname } = useLocation();
+  /* Lu au montage, et non dans l'effet : savoir si on a déjà rechargé pour
+     cette adresse décide de ce qu'on affiche, pas de ce qu'on déclenche. */
+  const [abandonne] = useState(() => {
+    try {
+      return sessionStorage.getItem(CLE_INCONNUE) === pathname;
+    } catch {
+      // Navigation privée : on tentera le rechargement sans mémoire.
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    if (abandonne) return;
+    try {
+      sessionStorage.setItem(CLE_INCONNUE, pathname);
+    } catch {
+      // Sans trace du dernier essai, mieux vaut un rechargement qu'aucun.
+    }
+    const recharge = () => window.location.reload();
+    if (!('serviceWorker' in navigator)) {
+      recharge();
+      return;
+    }
+    navigator.serviceWorker.getRegistration()
+      .then((reg) => reg?.update())
+      .catch(() => { /* Hors ligne : on recharge quand même, au cas où. */ })
+      .finally(recharge);
+  }, [abandonne, pathname]);
+
+  if (!abandonne) return <div className="page loading"><Loader /></div>;
+
+  return (
+    <div className="page chargement-echec">
+      <h2>Page introuvable</h2>
+      <p>Cette adresse n'existe pas, ou plus.</p>
+      <button className="primary-btn" onClick={() => { window.location.href = '/'; }}>
+        Retour à l'accueil
+      </button>
+    </div>
+  );
+}
+
 function AppContent() {
   const { user, loading } = useAuth();
   const [showSplash, setShowSplash] = useState(false);
@@ -233,6 +292,7 @@ function AppContent() {
             <Route path="/programs" element={<ProtectedRoute><Programs /></ProtectedRoute>} />
             <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
             <Route path="/profile/:uid" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+            <Route path="*" element={<Introuvable />} />
           </Routes>
         </Suspense>
       </LimiteChargement>
