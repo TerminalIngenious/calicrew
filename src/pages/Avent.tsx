@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { doc, updateDoc, arrayUnion } from 'firebase/firestore';
-import { ArrowLeft, Check, Gift, X } from 'lucide-react';
+import { ArrowLeft, Check, Gift, Hourglass, X } from 'lucide-react';
 import { db } from '../lib/firebase';
 import { useAuth } from '../contexts/AuthContext';
 import { useUserProgress } from '../lib/useUserProgress';
@@ -25,24 +25,58 @@ import './Avent.css';
 const SEMAINE_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** Ce que raconte l'en-tête selon le moment du mois. */
-/** « le 8 décembre à 10h ». */
-const QUAND = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', hour: 'numeric' });
-
 /**
- * Quand les missions changent.
+ * Le compte à rebours des missions.
  *
- * Rien ne le disait, et « Missions de la semaine » laissait croire à un
- * renouvellement qu'on attendait sans savoir quand — au point de prendre
- * l'event pour cassé. La dernière semaine le dit autrement : il n'y a pas de
- * quatrième série, et promettre une relève qui ne viendra pas serait pire
- * que de se taire.
+ * Rien ne disait quand elles changeaient, et « Missions de la semaine »
+ * laissait croire à un renouvellement qu'on attendait sans savoir quand —
+ * au point de prendre l'event pour cassé alors que la semaine courait
+ * encore.
+ *
+ * Son propre composant, et non une valeur de la page : il se redessine
+ * chaque seconde, et faire repasser les vingt-cinq cases du calendrier à
+ * chaque battement pour une ligne de texte n'aurait aucun sens.
  */
-function texteMissions(semaine: number): string {
-  const fin = finDeSemaine(semaine);
-  if (semaine >= SEMAINES.length - 1) {
-    return `Dernières missions de l'event — jusqu'au ${QUAND.format(fin)}.`;
+function Minuteur({ fin, dernier }: { fin: number; dernier: boolean }) {
+  const [reste, setReste] = useState(() => fin - Date.now());
+
+  /* Au-delà d'une heure, la seconde ne se voit pas : un battement par
+     demi-minute suffit, et c'est autant de réveils en moins sur un téléphone
+     qui garde la page ouverte. Le rythme dépend du passage sous l'heure et
+     non du reste lui-même : sinon l'intervalle serait détruit et recréé à
+     chaque battement. */
+  const proche = reste < 3_600_000;
+
+  useEffect(() => {
+    const t = setInterval(() => setReste(fin - Date.now()), proche ? 1_000 : 30_000);
+    return () => clearInterval(t);
+  }, [fin, proche]);
+
+  if (reste <= 0) {
+    return (
+      <p className="avt-minuteur">
+        <Hourglass size={13} />
+        <span>{dernier ? "Les missions de l'event sont terminées." : 'Nouvelles missions disponibles — recharge la page.'}</span>
+      </p>
+    );
   }
-  return `Trois nouvelles missions le ${QUAND.format(fin)}.`;
+
+  const total = Math.floor(reste / 1000);
+  const j = Math.floor(total / 86400);
+  const h = Math.floor((total % 86400) / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const sec = total % 60;
+  const compte = j > 0 ? `${j} j ${h} h` : h > 0 ? `${h} h ${m} min` : `${m} min ${sec} s`;
+
+  return (
+    <p className="avt-minuteur">
+      <Hourglass size={13} />
+      {/* La dernière semaine le dit autrement : il n'y a pas de quatrième
+          série, et promettre une relève qui ne viendra pas serait pire que
+          de se taire. */}
+      <span>{dernier ? 'Fin des missions dans' : 'Nouvelles missions dans'} <b>{compte}</b></span>
+    </p>
+  );
 }
 
 function texteRestant(ouvert: boolean, maintenant: number): string {
@@ -359,7 +393,7 @@ export default function Avent() {
             Une mission réussie, un booster — et le booster pioche dans les cartes
             que ton calendrier ne te donnera jamais.
           </p>
-          <p className="avt-section-releve">{texteMissions(semaine)}</p>
+          <Minuteur fin={finDeSemaine(semaine)} dernier={semaine >= SEMAINES.length - 1} />
           <div className="avt-quetes">
             {quetes.map((q) => {
               const valeur = questValue(q, seancesSemaine);

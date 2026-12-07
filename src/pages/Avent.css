@@ -571,14 +571,24 @@
 
 /* ── Quêtes ── */
 
-/* La relève des missions, sous le sous-titre : c'est une date, pas une
-   consigne — plus petite et plus pâle que le texte qu'elle complète. */
-.avt-section-releve {
+/* Le compte à rebours, juste au-dessus des missions. Aligné sur la palette
+   de l'event et non sur celle de l'app : un gris neutre jurait sur ce fond
+   vert sombre. */
+.avt-minuteur {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
   margin: -0.4rem 0 0.9rem;
   font-size: 0.78rem;
-  /* La palette de l'event, pas celle de l'app : un gris neutre jurait sur
-     ce fond vert sombre. Plus pâle que le sous-titre juste au-dessus. */
-  color: rgba(231, 243, 236, 0.38);
+  color: rgba(231, 243, 236, 0.45);
+}
+
+.avt-minuteur svg { flex: none; opacity: 0.7; }
+
+/* Le chiffre est ce qu'on vient lire : il ressort du reste de la ligne. */
+.avt-minuteur b {
+  color: rgba(231, 243, 236, 0.9);
+  font-variant-numeric: tabular-nums;
 }
 
 .avt-quetes { display: flex; flex-direction: column; gap: 0.6rem; }
