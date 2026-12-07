@@ -414,6 +414,11 @@ export function quetesDeSemaine(index: number): Quest[] {
   }));
 }
 
+/** La fin d'une semaine de missions, en epoch ms. */
+export function finDeSemaine(index: number): number {
+  return SEMAINES[index] + SEMAINE_MS;
+}
+
 /** L'index de la semaine en cours, ou -1 en dehors. */
 export function semaineCourante(maintenant = Date.now()): number {
   for (let i = SEMAINES.length - 1; i >= 0; i--) {

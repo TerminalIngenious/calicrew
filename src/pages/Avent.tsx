@@ -15,7 +15,7 @@ import RankBadgeIcon from '../components/RankBadgeIcon';
 import {
   BADGE_ID, CARTES, CASES, DEBUT, SEMAINES, TOTAL_CARTES,
   badgeAvent, calendrierDe, carteParSlug, collectionComplete, enCours, jourOuvert,
-  lis, nbPossedees, quetesDeSemaine, semaineCourante, tireBooster, tireBoosterDore,
+  finDeSemaine, lis, nbPossedees, quetesDeSemaine, semaineCourante, tireBooster, tireBoosterDore,
 } from '../lib/avent';
 import { estAdmin } from '../lib/admin';
 import type { CarteAvent } from '../lib/avent';
@@ -25,6 +25,26 @@ import './Avent.css';
 const SEMAINE_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** Ce que raconte l'en-tête selon le moment du mois. */
+/** « le 8 décembre à 10h ». */
+const QUAND = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', hour: 'numeric' });
+
+/**
+ * Quand les missions changent.
+ *
+ * Rien ne le disait, et « Missions de la semaine » laissait croire à un
+ * renouvellement qu'on attendait sans savoir quand — au point de prendre
+ * l'event pour cassé. La dernière semaine le dit autrement : il n'y a pas de
+ * quatrième série, et promettre une relève qui ne viendra pas serait pire
+ * que de se taire.
+ */
+function texteMissions(semaine: number): string {
+  const fin = finDeSemaine(semaine);
+  if (semaine >= SEMAINES.length - 1) {
+    return `Dernières missions de l'event — jusqu'au ${QUAND.format(fin)}.`;
+  }
+  return `Trois nouvelles missions le ${QUAND.format(fin)}.`;
+}
+
 function texteRestant(ouvert: boolean, maintenant: number): string {
   if (!ouvert) return maintenant < DEBUT ? 'Ouverture le 1er décembre' : 'Calendrier terminé';
   const reste = CASES - jourOuvert(maintenant);
@@ -339,6 +359,7 @@ export default function Avent() {
             Une mission réussie, un booster — et le booster pioche dans les cartes
             que ton calendrier ne te donnera jamais.
           </p>
+          <p className="avt-section-releve">{texteMissions(semaine)}</p>
           <div className="avt-quetes">
             {quetes.map((q) => {
               const valeur = questValue(q, seancesSemaine);
