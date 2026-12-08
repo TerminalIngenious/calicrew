@@ -401,7 +401,15 @@ export default function Decouvrir() {
               pouvoir la recopier. */}
           <a href="mailto:contactcalicrew@gmail.com">contactcalicrew@gmail.com</a>
         </div>
-        <Link to="/login">Ouvrir l'app</Link>
+        {/* Des balises <a> et non des <Link> : ces trois pages sont servies
+            telles quelles, hors de l'app. Une navigation interne y chercherait
+            une route qui n'existe pas côté client. */}
+        <nav className="lp-pied-liens">
+          <a href="/mentions-legales.html">Mentions légales</a>
+          <a href="/confidentialite.html">Confidentialité</a>
+          <a href="/connecteur.html">Le connecteur</a>
+          <Link to="/login">Ouvrir l'app</Link>
+        </nav>
       </footer>
     </div>
   );

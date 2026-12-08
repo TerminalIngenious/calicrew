@@ -450,7 +450,13 @@
 
 /* ── Pied de page ── */
 
+/* Au-dessus du décor saisonnier, qui est fixe et posé à z-index 0 : les
+   sapins de décembre passaient par-dessus le pied de page, et maintenant
+   qu'il porte des liens, ce n'était plus seulement laid — on ne les lisait
+   plus. */
 .lp-pied {
+  position: relative;
+  z-index: 1;
   max-width: var(--lp-max);
   margin: 0 auto;
   padding: 2rem 1.25rem 3rem;
@@ -479,6 +485,29 @@
 .lp-pied-contact a {
   font-size: 0.8rem;
   word-break: break-all;
+}
+
+/* Les pages légales, à droite du pied. */
+.lp-pied-liens {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.35rem 1rem;
+  font-size: 0.8rem;
+}
+
+/* Sur un téléphone, les deux blocs se disputaient la largeur et finissaient
+   l'un sur l'autre : le pied s'empile au lieu de se partager la ligne. */
+@media (max-width: 720px) {
+  .lp-pied {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.1rem;
+  }
+
+  .lp-pied-liens {
+    justify-content: flex-start;
+  }
 }
 
 /* ── Mode d'emploi, là où aucun bouton n'est possible ── */

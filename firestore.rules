@@ -1,9 +1,25 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    /*
+     * La fiche publique d'un membre : pseudo, et rien d'autre de sensible.
+     *
+     * Elle est lisible par tout le groupe, parce que le classement, le chat
+     * et les profils en ont besoin. L'adresse e-mail et la date de naissance
+     * n'y sont donc plus : une règle Firestore autorise ou refuse un
+     * document entier, jamais un champ. Tant qu'elles y étaient, n'importe
+     * quel membre connecté pouvait lire l'adresse de tous les autres.
+     */
     match /users/{userId} {
       allow read: if request.auth != null;
       allow write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    /* Ce que personne d'autre n'a à voir. Le serveur, lui, passe par l'Admin
+       SDK, qui contourne ces règles — c'est ainsi que partent le récap
+       mensuel et que le tableau de bord compte les inscrits. */
+    match /usersPrive/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
     }
     match /sessions/{sessionId} {
       allow read: if request.auth != null;

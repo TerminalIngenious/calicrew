@@ -18,11 +18,17 @@ export async function recapsDuMois(
   db: Firestore,
   mois: string
 ): Promise<{ recap: Recap; dest: Destinataire }[]> {
-  const [usersSnap, sessionsSnap, progressSnap] = await Promise.all([
+  const [usersSnap, privesSnap, sessionsSnap, progressSnap] = await Promise.all([
     db.collection('users').get(),
+    db.collection('usersPrive').get(),
     db.collection('sessions').get(),
     db.collection('userProgress').get(),
   ]);
+
+  /* L'adresse n'est plus dans la fiche publique : elle vit dans
+     `usersPrive`, que seul son propriétaire peut lire. Le cron, lui, passe
+     par l'Admin SDK et n'est pas concerné par les règles. */
+  const emails = new Map(privesSnap.docs.map((d) => [d.id, (d.data().email as string) || '']));
 
   const parJoueur = new Map<string, SeanceBrute[]>();
   for (const d of sessionsSnap.docs) {
@@ -38,11 +44,12 @@ export async function recapsDuMois(
   const dests = new Map<string, Destinataire>();
   const entrees: EntreeRecap[] = [];
   for (const d of usersSnap.docs) {
-    const u = d.data() as { uid?: string; displayName?: string; email?: string };
+    const u = d.data() as { uid?: string; displayName?: string };
     const uid = u.uid || d.id;
     const nom = (u.displayName || '').trim() || 'Toi';
+    const email = emails.get(d.id) || '';
     entrees.push({ uid, nom, seances: parJoueur.get(uid) || [], progress: progressDe.get(uid) || {} });
-    if (u.email) dests.set(uid, { uid, nom, email: u.email });
+    if (email) dests.set(uid, { uid, nom, email });
   }
 
   /* On n'écrit qu'à ceux qui ont déjà fait au moins une séance, un jour.

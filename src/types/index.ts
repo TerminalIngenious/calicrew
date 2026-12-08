@@ -115,11 +115,28 @@ export interface Program {
   createdAt: number;
 }
 
+/**
+ * La fiche publique d'un membre.
+ *
+ * Lisible par tout le groupe : le classement, le chat et les profils en ont
+ * besoin. Rien de sensible n'y entre — voir UserPrive.
+ */
 export interface UserProfile {
   uid: string;
   displayName: string;
-  email: string;
   createdAt: number;
+}
+
+/**
+ * Ce qu'un membre est seul à pouvoir lire, dans `usersPrive/{uid}`.
+ *
+ * À part, et non dans un champ de `users` : une règle Firestore autorise ou
+ * refuse un document entier, jamais un champ. Tant que l'adresse e-mail
+ * vivait dans la fiche publique, n'importe quel membre connecté pouvait lire
+ * celle de tous les autres.
+ */
+export interface UserPrive {
+  email: string;
   /**
    * Date de naissance, au format YYYY-MM-DD.
    *

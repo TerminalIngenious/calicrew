@@ -34,15 +34,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!liste.includes(uid)) return res.status(403).json({ erreur: 'Accès refusé' });
 
   const db = getDb();
-  const [users, sessions, groups, progress] = await Promise.all([
+  const [users, prives, sessions, groups, progress] = await Promise.all([
     db.collection('users').get(),
+    db.collection('usersPrive').get(),
     db.collection('sessions').get(),
     db.collection('groups').get(),
     db.collection('userProgress').get(),
   ]);
 
+  /* L'adresse vit dans `usersPrive`, hors de portée des autres membres. Le
+     tableau de bord la montre quand même : il est réservé au créateur, et
+     l'Admin SDK ne passe pas par les règles. */
+  const emails = new Map(prives.docs.map((d) => [d.id, (d.data().email as string) || '']));
+
   const stats = calcule({
-    users: users.docs.map((d) => ({ uid: d.id, ...d.data() })),
+    users: users.docs.map((d) => ({ uid: d.id, email: emails.get(d.id) || '', ...d.data() })),
     sessions: sessions.docs.map((d) => ({ id: d.id, ...d.data() })),
     groups: groups.docs.map((d) => ({ id: d.id, ...d.data() })),
     progress: progress.docs.map((d) => ({ uid: d.id, ...d.data() })),

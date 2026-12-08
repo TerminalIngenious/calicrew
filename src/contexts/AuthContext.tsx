@@ -15,7 +15,7 @@ import {
 import type { User } from 'firebase/auth';
 import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
 import { auth, db } from '../lib/firebase';
-import type { UserProfile } from '../types';
+import type { UserPrive, UserProfile } from '../types';
 
 export const MAX_DISPLAY_NAME = 20;
 
@@ -52,18 +52,21 @@ const AuthContext = createContext<AuthContextType | null>(null);
  */
 async function assureProfil(u: User): Promise<boolean> {
   const ref = doc(db, 'users', u.uid);
-  const snap = await getDoc(ref);
-  if (snap.exists() && (snap.data() as UserProfile).naissance) return false;
+  const refPrive = doc(db, 'usersPrive', u.uid);
+  const [snap, snapPrive] = await Promise.all([getDoc(ref), getDoc(refPrive)]);
+  if (snapPrive.exists() && (snapPrive.data() as UserPrive).naissance) return false;
 
   if (!snap.exists()) {
     const profile: UserProfile = {
       uid: u.uid,
       displayName: (u.displayName || '').slice(0, MAX_DISPLAY_NAME) || 'Nouveau',
-      email: u.email || '',
       createdAt: Date.now(),
     };
     await setDoc(ref, profile);
   }
+  // L'adresse vient de Google : on la range tout de suite, la date de
+  // naissance suivra quand le membre l'aura donnée.
+  await setDoc(refPrive, { email: u.email || '' }, { merge: true });
   return true;
 }
 
@@ -101,11 +104,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const profile: UserProfile = {
       uid: cred.user.uid,
       displayName,
-      email,
       createdAt: Date.now(),
-      naissance,
     };
-    await setDoc(doc(db, 'users', cred.user.uid), profile);
+    const prive: UserPrive = { email, naissance };
+    await Promise.all([
+      setDoc(doc(db, 'users', cred.user.uid), profile),
+      setDoc(doc(db, 'usersPrive', cred.user.uid), prive),
+    ]);
     setDisplayName(displayName);
   }
 
@@ -155,11 +160,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const trimmed = name.trim().slice(0, MAX_DISPLAY_NAME);
     if (!trimmed) throw new Error('Le pseudo ne peut pas être vide');
     await updateProfile(current, { displayName: trimmed });
-    await setDoc(
-      doc(db, 'users', current.uid),
-      { displayName: trimmed, naissance },
-      { merge: true }
-    );
+    await Promise.all([
+      setDoc(doc(db, 'users', current.uid), { displayName: trimmed }, { merge: true }),
+      setDoc(doc(db, 'usersPrive', current.uid), { naissance }, { merge: true }),
+    ]);
     setDisplayName(trimmed);
   }
 

@@ -4,7 +4,7 @@ import { useAuth, MAX_DISPLAY_NAME } from '../contexts/AuthContext';
 import { ArrowLeft, ArrowRight, Dumbbell, Layers, Trophy } from 'lucide-react';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
-import type { UserProfile } from '../types';
+import type { UserPrive } from '../types';
 import Loader from '../components/Loader';
 import { messageErreurAuth } from '../lib/erreursAuth';
 import LogoGoogle from '../components/LogoGoogle';
@@ -73,10 +73,10 @@ export default function Bienvenue() {
   useEffect(() => {
     if (!user) return;
     let vivant = true;
-    getDoc(doc(db, 'users', user.uid))
+    getDoc(doc(db, 'usersPrive', user.uid))
       .then((snap) => {
         if (!vivant) return;
-        const profil = snap.exists() ? (snap.data() as UserProfile) : null;
+        const profil = snap.exists() ? (snap.data() as UserPrive) : null;
         if (profil?.naissance) return;
         setACompleter(true);
         setEtape(ECRANS.length);
