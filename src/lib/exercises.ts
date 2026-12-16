@@ -157,6 +157,12 @@ export const DEFAULT_EXERCISES: Exercise[] = [
   // Machines : mesurées au temps, l'app n'a pas de champ mètres hors running.
   { id: 'rameur', name: 'Rameur', category: 'crossfit', defaultUnit: 'seconds' },
   { id: 'assault-bike', name: 'Assault bike', category: 'crossfit', defaultUnit: 'seconds' },
+  /* L'escalier mécanique de la salle. En secondes comme les deux au-dessus :
+     ce qu'il affiche — étages, marches, calories — change d'une machine à
+     l'autre, alors que le temps passé dessus est le même partout. Le nom
+     porte les deux mots, parce qu'on le cherche aussi bien en français
+     qu'en anglais. */
+  { id: 'stair-climber', name: 'Escalier (stair climber)', category: 'crossfit', defaultUnit: 'seconds' },
   { id: 'running', name: 'Course', category: 'running' },
   { id: 'sprint', name: 'Sprint', category: 'running' },
   { id: 'interval-run', name: 'Fractionné', category: 'running' },
@@ -274,6 +280,7 @@ const TENUS: RegExp[] = [
   /\bmont[ée]es? de genoux\b/,
   /\b(atr|handstand)\b/,
   /\b(rameur|assault ?bike)\b/,
+  /\b(stair ?climb|stepper|escalier)\b/,
 ];
 
 export function uniteProbable(nom: string): SetUnit | null {
