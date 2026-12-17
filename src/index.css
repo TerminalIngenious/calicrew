@@ -13396,3 +13396,90 @@ body {
 }
 
 .autz-actions button { flex: 1; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   THÈME FUCHSIA
+   ──────────────────────────────────────────────────────────────────────────
+   Noir, blanc, fuchsia. Le fond reste noir — l'app est dessinée pour l'OLED
+   et basculer sur du blanc casserait les cartes, les dégradés d'event et les
+   étagères, qui sont tous peints en sombre. Le blanc passe donc dans le
+   texte, qui devient pur, et dans les séparateurs, qui prennent un voile
+   clair au lieu d'un gris.
+
+   Ce bloc est placé après les saisons : à spécificité égale, le dernier écrit
+   gagne, et c'est ce qu'on veut. Un choix fait à la main passe devant une
+   date. Le décor de la saison, lui, n'est pas touché.
+
+   Ce qui ne change PAS : or/argent/bronze du podium, raretés des cartes, vert
+   de validation, rouge de danger. Une DA ne doit jamais rendre une
+   information fausse.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+:root[data-theme='fuchsia'] {
+  --bg: #000000;
+  /* Les surfaces gardent la hiérarchie à deux niveaux d'iOS, avec une pointe
+     de magenta : un gris strictement neutre à côté du fuchsia paraît verdâtre. */
+  --bg-card: #171318;
+  --bg-card-hover: #241d26;
+  --text: #ffffff;
+  --text-muted: #9d8f99;
+  --accent: #ff2d95;
+  --accent-light: #ff74b8;
+  --accent-rgb: 255, 45, 149;
+  /* Du noir sur ce fuchsia tient à 5:1, du blanc tomberait à 4:1 — et toute
+     l'app écrit déjà en noir sur l'accent. */
+  --border: #2e2431;
+}
+
+:root[data-theme='fuchsia'] body {
+  background:
+    radial-gradient(90% 55% at 50% 0%, rgba(255, 45, 149, 0.16) 0%, transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+/* ── Le sélecteur, dans le profil ── */
+.theme-choix {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.theme-carte {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.85rem 0.5rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.theme-carte.actif {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+/* Trois disques qui se chevauchent : fond, texte, accent du thème. */
+.theme-pastilles {
+  display: flex;
+}
+
+.theme-pastille {
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 50%;
+  /* Le contour détache le disque noir du fond, lui aussi noir. */
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.theme-pastille + .theme-pastille {
+  margin-left: -0.5rem;
+}

@@ -20,8 +20,9 @@ import BadgeSlab from '../components/BadgeSlab';
 import PersonalRecords from '../components/PersonalRecords';
 import SeasonalBadge from '../components/SeasonalBadge';
 import NotificationSettings from '../components/NotificationSettings';
+import ChoixTheme from '../components/ChoixTheme';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Trophy, Clock, Zap, Dumbbell, X, ClipboardList, Download, Pencil, TrendingUp, ChevronRight, LogOut, Settings } from 'lucide-react';
+import { ArrowLeft, Trophy, Clock, Zap, Dumbbell, X, ClipboardList, Download, Pencil, TrendingUp, ChevronRight, LogOut, Settings, Palette } from 'lucide-react';
 import BottomNav from '../components/BottomNav';
 import Loader from '../components/Loader';
 import SeasonShelf from '../components/SeasonShelf';
@@ -611,6 +612,15 @@ export default function Profile() {
 
       {/* Réglages et déconnexion rapatriés depuis l'en-tête de l'Accueil :
           ce sont des actions de compte, leur place est ici. */}
+      {/* L'apparence est un réglage de l'app, pas du compte : elle vit dans le
+          navigateur et ne suit pas l'utilisateur d'un appareil à l'autre. */}
+      {isOwnProfile && (
+        <section className="section">
+          <h3><Palette size={16} style={{ marginRight: 6 }} />Apparence</h3>
+          <ChoixTheme />
+        </section>
+      )}
+
       {isOwnProfile && user && (
         <section className="section">
           <h3><Settings size={16} style={{ marginRight: 6 }} />Compte</h3>
